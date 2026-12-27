@@ -1,7 +1,7 @@
 {
   "schema": "z-fontbuilder/release-manifest/v1",
   "project": "Z-FontBuilder",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "date": "2026-12-27",
   "platform": "Windows x64",
   "toolchain": {
@@ -11,20 +11,21 @@
   "scope": "Core font builder library + console CLI + MCP stdio server; desktop UI is provided by the separate Z-FontStudio project.",
   "features": [
     "Beautify (sharp glyph edges): exact 4x4 box downsample from 4x GDI DIB + smoothstep S-curve LUT, default on with AA",
-    "CORE curated charset (default): Chinese U+4E00..U+9FFF + Chinese punctuation/full-width + 95 printable ASCII + BMP emoji/symbol blocks; other scripts omitted"
+    "CORE curated charset (default): Chinese U+4E00..U+9FFF + Chinese punctuation/full-width + 95 printable ASCII + BMP emoji/symbol blocks; other scripts omitted",
+    "UTF-8 safe Chinese font names in CLI and MCP; ASCII-safe .zFont file stem (U<hex4> tokens for non-ASCII code points, original family name kept in FontInfo)"
   ],
   "binaries": [
     {
       "name": "zfontbuilder-cli.exe",
       "role": "console CLI",
-      "bytes": 11504128,
-      "sha256": "d17eafb29974e8f5dc8868724b486724d6bbe02e8950dc30d09a22aa3054e96a"
+      "bytes": 11505664,
+      "sha256": "3351cf045d7beadf968a69df2e3db313e4f40845ffb292caae7324d5279f5a40"
     },
     {
       "name": "zfontbuilder-mcp.exe",
       "role": "MCP stdio server",
-      "bytes": 11517440,
-      "sha256": "dad6001668437e088fba46e928170eb1bee9ade96b88ba70da5bf18f0001b9"
+      "bytes": 11516928,
+      "sha256": "d9bb072f447d88df56f5f56284c1746877df74a9ce122e7d1f758d5e8393d3d3"
     }
   ],
   "screenshots": [
