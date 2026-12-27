@@ -58,6 +58,7 @@ MCP client configuration (stdio):
 - Named options: `--font= --size= --out= --aa= --beautify= --bold= --italic= --core= --ascii= --gbk= --full= [--overwrite]` (`--sharp=` is an alias of `--beautify=`)
 - Helpers: `--sample` (95-glyph probe), `--list-fonts[=filter]`, `--inspect=<file.zFont>`, `--selfcheck`, `--version`, `--help`
 - Booleans accept `1/0/true/false/yes/no/on/off`; `--size` ranges from 4 to 512. Named options default to `--core=1` when no charset flag is given; supplying a legacy `--ascii/--gbk/--full` flag without `--core` turns CORE off for legacy semantics.
+- Output file stems are pure ASCII: letters, digits and `_ - .` stay, spaces/other ASCII become `_`, and non-ASCII code points are encoded as `U<hex4>` (e.g. `--font=微软雅黑` → `U5FAE_U8F6F_U96C5_U9ED1_40(CORE).zFont`); the original family name is preserved in `FontInfo`.
 
 > **Charset notes**
 > - **CORE (default)**: Chinese U+4E00..U+9FFF + Chinese punctuation/full-width symbols + printable ASCII 0x20..0x7E + English punctuation + BMP emoji/symbol blocks; other scripts are omitted. Microsoft YaHei UI 28 pt: 22,614 requested characters became 21,864 unique glyphs, 6,455,161 bytes in 73.9 s.

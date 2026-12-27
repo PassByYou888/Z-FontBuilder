@@ -58,6 +58,7 @@ MCP 客户端配置（stdio）：
 - 命名参数：`--font= --size= --out= --aa= --beautify= --bold= --italic= --core= --ascii= --gbk= --full= [--overwrite]`（`--sharp=` 是 `--beautify=` 的别名）
 - 辅助开关：`--sample`（95 字符探针）、`--list-fonts[=filter]`、`--inspect=<file.zFont>`、`--selfcheck`、`--version`、`--help`
 - 布尔值接受 `1/0/true/false/yes/no/on/off`；`--size` 合法范围 4..512。命名参数未指定任何字符集开关时默认 `--core=1`；显式给出旧开关（`--ascii/--gbk/--full`）但未给 `--core` 时按旧语义自动把 CORE 关掉。
+- 输出文件名主 stem 为纯 ASCII：字母数字与 `_ - .` 保留，空格和其他 ASCII 字符转 `_`，非 ASCII 码点编为 `U<hex4>`（例如 `--font=微软雅黑` → `U5FAE_U8F6F_U96C5_U9ED1_40(CORE).zFont`）；原始字体家族名完整写入 `FontInfo`。
 
 > **字符集说明**
 > - **CORE（默认）**：中文 U+4E00..U+9FFF + 中文标点/全角符号 + 可打印 ASCII 0x20..0x7E + 英文标点 + BMP Emoji/符号区（箭头、杂项技术、几何图形、杂项符号、装饰符号、符号箭头等），不含假名/谚文/希腊/西里尔等其他文字。微软雅黑 UI 28 pt 实测：22,614 个请求字符 → 21,864 个去重字形，6,455,161 字节，73.9 秒。

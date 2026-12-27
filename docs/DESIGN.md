@@ -52,7 +52,9 @@ Z-FontBuilder 把 Windows 已安装的系统字体（TrueType / OpenType，经 G
 4. **保存 `.zFont`**
    `ClearFragRaster` 释放中间位图，`SaveToFile` 写出 `.zFont`（Z 二进制流：字体信息串、字号、字表、灰度图集）。文件命名：
 
-   `<字体名，空格换下划线>_[(BOLD)]<字号>[(Italic)][(ASCII 仅独有)][(CORE)][(GBK)][(FULL)].zFont`
+   `<ASCII 安全 stem>_[(BOLD)]<字号>[(Italic)][(ASCII 仅独有)][(CORE)][(GBK)][(FULL)].zFont`
+
+`MakeFontFileStem` 规则：ASCII 字母数字及 `_ - .` 保留，空格与其他 ASCII 字符转 `_`，非 ASCII 码点编为 `U<hex4>`（如 微软雅黑 → `U5FAE_U8F6F_U96C5_U9ED1`）；原始字体族名保留在 `FontInfo`。
 
    例如 `Tahoma_(BOLD)18(ASCII).zFont`、`Microsoft_YaHei_UI_28(CORE).zFont`。目标已存在且未指定 `--overwrite` 时跳过（`skipped=True`）。
 
@@ -70,7 +72,7 @@ Z-FontBuilder 把 Windows 已安装的系统字体（TrueType / OpenType，经 G
 
 ### 4.2 MCP 服务（`mcp/zfontbuilder-mcp.lpr` + `Z.FontBuilder.MCP`）
 
-- 纯 stdio JSON-RPC 2.0（换行分隔），协议版本 `2025-06-18`，`serverInfo.name = zfontbuilder-mcp`，版本随 `FBAppVersion`（1.1.1）。
+- 纯 stdio JSON-RPC 2.0（换行分隔），协议版本 `2025-06-18`，`serverInfo.name = zfontbuilder-mcp`，版本随 `FBAppVersion`（1.1.2）。
 - 4 个工具：`fontbuilder_list_fonts`、`fontbuilder_build_font`、`fontbuilder_inspect_zfont`、`fontbuilder_selfcheck`。`fontbuilder_build_font` 支持 `beautify`（默认 true）与 `core`（默认 true）；返回 JSON 含 `beautify`、`charset_core` 字段。显式传旧 `ascii/gbk/full` 而没传 `core` 时自动 `core=false`。
 - 自带一个极简 JSON 解析器（`Z.FontBuilder.JSON`），不依赖外部库。
 - 输入行首若有 BOM 或杂散字节会被剥到首个 `{` / `[` 再解析。

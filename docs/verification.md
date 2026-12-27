@@ -36,7 +36,7 @@
 
 ## 4. CLI 验证
 
-- `--version` → `Z-FontBuilder 1.1.1`，退出码 0。
+- `--version` → `Z-FontBuilder 1.1.2`，退出码 0。
 - `--selfcheck` → 退出码 0：
   `selfcheck build ok: ...Tahoma_24(ASCII).zFont glyphs=95 bytes=10737`
   `selfcheck inspect ok: info=Tahoma (AA) (Sharp) size=24 glyphs=95 atlas=300x568`
@@ -45,12 +45,14 @@
 - 命名参数默认 CORE + 锐利美化：微软雅黑 UI 28 pt 实测见第 3 节。
 - 旧开关兼容：`--font=Tahoma --size=24 --out=<目录> --core=0 --ascii=1 --beautify=0 --overwrite` → 95 字形、20,872 字节，`beautify=false charset_core=false`。
 - 参数错误（如缺字体名）→ 打印用法并以退出码 1 结束。
+- **v1.1.2 中文系统字体名**：`--font=微软雅黑 --size=20 --core=1` 直接构建成功，输出 `U5FAE_U8F6F_U96C5_U9ED1_20(CORE).zFont`（4,667,914 字节）；`--inspect` 读回 `font_info=微软雅黑 (AA) (Sharp)`、21,864 字形、atlas 5291×7112；Z-ImLang Studio 1.6.1 字体弹窗实机点击构建 CJK 40 pt 成功（9,593,720 字节）。
+- **v1.1.2 MCP UTF-8**：以原始 UTF-8 字节发送 `fontbuilder_build_font {"font":"微软雅黑","size":20,"ascii":true,"core":false}`，返回 `file=...U5FAE_U8F6F_U96C5_U9ED1_20(ASCII).zFont`；此前 JSON 中的中文会变成 `?`/下划线，已由原始字节 stdio + `SetMultiByteConversionCodePage(CP_UTF8)` 修复。
 
 ## 5. MCP 验证（stdio JSON-RPC）
 
 一次会话按顺序发送 `initialize`、`tools/list`、`tools/call`：
 
-- `initialize` → `serverInfo = {"name":"zfontbuilder-mcp","version":"1.1.1"}`，协议 `2025-06-18`。
+- `initialize` → `serverInfo = {"name":"zfontbuilder-mcp","version":"1.1.2"}`，协议 `2025-06-18`。
 - `tools/list` → 4 个工具（list_fonts / build_font / inspect_zfont / selfcheck），`fontbuilder_build_font` schema 含 `beautify`、`core`。
 - `fontbuilder_selfcheck` → `{"ok":true,"glyphs":95,"bytes":10737,"font_size":24,"atlas_w":300,"atlas_h":568,"selfcheck":"true"}`。
 - `fontbuilder_build_font {"font":"Tahoma","size":24,"out_dir":...,"core":false,"ascii":true,"beautify":false,"overwrite":true}` → `{"ok":true,"skipped":false,"file":"...Tahoma_24(ASCII).zFont","glyphs":95,"bytes":20872,"beautify":false,"charset_core":false,"message":"built"}`，目标文件落盘（20,872 字节）。

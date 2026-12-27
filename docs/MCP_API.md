@@ -3,7 +3,7 @@
 `zfontbuilder-mcp.exe` 是一个 stdio MCP 服务：从标准输入逐行读 JSON-RPC 2.0 消息，向标准输出逐行写响应（UTF-8 无 BOM，换行分隔，非 LSP 的 Content-Length 帧）。不需要任何网络端口。
 
 - 协议版本：`2025-06-18`
-- `serverInfo`：`name = "zfontbuilder-mcp"`，`version = "1.1.1"`（随 `Z.FontBuilder.Types.FBAppVersion`）
+- `serverInfo`：`name = "zfontbuilder-mcp"`，`version = "1.1.2"`（随 `Z.FontBuilder.Types.FBAppVersion`）
 - 支持方法：`initialize`、`notifications/initialized`（通知，不回复）、`tools/list`、`tools/call`
 - 工具结果统一为 `{"content":[{"type":"text","text":"<JSON 字符串>"}],"isError":false}`；出错时 `isError=true` 且 `text` 为错误说明。
 - 行首若有 BOM 或其他杂字节，会被剥到第一个 `{` 或 `[` 再解析。
@@ -17,7 +17,7 @@
 响应：
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"zfontbuilder-mcp","version":"1.1.1"}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"zfontbuilder-mcp","version":"1.1.2"}}}
 ```
 
 之后 send `{"jsonrpc":"2.0","method":"notifications/initialized"}` 再调用工具。

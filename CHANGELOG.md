@@ -2,6 +2,23 @@
 
 本项目遵循语义化版本；版本号与 `src/Z.FontBuilder.Types.pas` 的 `FBAppVersion` 保持一致。
 
+## v1.1.2（2026-12-27）中文系统字体名与 ASCII 安全文件名修复
+
+### 修复
+
+- Windows CLI 参数统一按 UTF-8 解码（`AnsiToUTF8(ParamStr(...))`）：中文系统字体名（如“微软雅黑”）可直接传给 `--font=` 或旧版位置参数，不再因 `ParamStr` 返回 CP936 ANSI 字节导致字体名乱码与 GDI 匹配失败。
+- `.zFont` 磁盘文件名主 stem 改为纯 ASCII（`MakeFontFileStem`）：ASCII 字母数字及 `_ - .` 保留，空格与其他 ASCII 字符转 `_`，非 ASCII 码点按 UTF-16 码元编码为 `U<hex4>`（例如 微软雅黑 → `U5FAE_U8F6F_U96C5_U9ED1`）。原始字体族名仍完整保存在 `FontInfo`，不改变渲染语义。
+- 规避 FPC 在 Windows 下 `TFileStream.Create(fmCreate)` 把非 ASCII 路径按 ANSI 处理、生成乱码文件名并在读回时找不到产物的问题；CLI 与 MCP 共用同一命名函数。
+- MCP stdio 改为原始字节读写并调用 `SetMultiByteConversionCodePage(CP_UTF8)`：此前 `ReadLn(Input)` / `WriteLn(Output)` 走系统 ANSI 代码页，JSON 中的中文 `font` 名会逐字节变成 `?`，导致字体名乱码、文件名退化为下划线；现在中文 `font` 参数与返回 JSON 均保持 UTF-8。
+- 兼容性：纯 ASCII 字体名（如 `Tahoma`、`Microsoft YaHei UI`）生成的文件名与 1.1.1 完全一致。
+
+### 验证
+
+- CLI：`--font=微软雅黑 --size=20 --core=1` 生成 `U5FAE_U8F6F_U96C5_U9ED1_20(CORE).zFont`（4,667,914 字节）；`--inspect` 读回 `font_info=微软雅黑 (AA) (Sharp)`、21,864 字形、atlas 5291×7112。
+- Z-ImLang Studio 1.6.1 字体弹窗实机点击“提取为 .zFont 并应用”：成功构建并应用 `U5FAE_U8F6F_U96C5_U9ED1_40(CORE).zFont`（9,593,720 字节），状态栏回到“渲染成功”。
+- MCP（原始 UTF-8 字节输入）：`fontbuilder_build_font` 以 `"font":"微软雅黑"` 构建 20 pt ASCII 成功，落盘 `U5FAE_U8F6F_U96C5_U9ED1_20(ASCII).zFont`，返回 JSON 字体路径正确。
+- `scripts/smoke_test.ps1`、`--version`、MCP `initialize` 版本回读 1.1.2 通过。
+
 ## v1.1.1（2026-12-27）纯核心仓库清理
 
 ### 变更

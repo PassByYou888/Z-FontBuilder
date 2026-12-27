@@ -4,12 +4,12 @@
 
 ## 核心事实
 
-- 项目名：Z-FontBuilder（v1.1.1，2026-12-27）
+- 项目名：Z-FontBuilder（v1.1.2，2026-12-27）
 - 许可证：GPL-3.0-or-later（见 LICENSE、LICENSE_OVERVIEW.md、THIRD_PARTY_NOTICES.md、LICENSES/）
 - 平台：Windows 10 / 11 x64（已验证 Windows 11 x64，FPC 3.2.2）
 - 源码：`src/Z.FontBuilder.{Types,Charset,GDI,Core,JSON,MCP}.pas`；`cli/zfontbuilder-cli.lpr`；`mcp/zfontbuilder-mcp.lpr`
 - 构建：`pmmake pmmake.pms --build`，产物输出到 `demos/lazarus/Binary/`
-- 字体命名：`<字体名（空格换下划线）>_[(BOLD)]<字号 pt>[(Italic)][(ASCII 仅独有)][(CORE)][(GBK)][(FULL)].zFont`
+- 字体命名：`<ASCII 安全 stem>_[(BOLD)]<字号 pt>[(Italic)][(ASCII 仅独有)][(CORE)][(GBK)][(FULL)].zFont`；非 ASCII 字体名编为 `U<hex4>`（如 微软雅黑 → `U5FAE_U8F6F_U96C5_U9ED1`），原字体族名保留在 FontInfo
 - 默认字符集：CORE = 中文 U+4E00..U+9FFF + 中文符号/全角 + 95 可打印 ASCII + 英文标点 + BMP Emoji/符号区；省略假名/谚文/希腊/西里尔等
 - 默认光栅：AA 开启时启用 Beautify（4×4 盒式降采样 + smoothstep S 曲线 LUT），`FontInfo` 追加 ` (Sharp)`，边缘锐利清晰
 
