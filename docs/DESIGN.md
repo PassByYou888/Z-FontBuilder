@@ -19,7 +19,7 @@ Z-FontBuilder 把 Windows 已安装的系统字体（TrueType / OpenType，经 G
 - `demos/lazarus/_351_ZFontBuilderLab/`：LCL 工作台，`.lfm` 窗体与 `.pas` 成对，外加 `.lpr` 工程；`demos/screenshots/` 为真实运行截图。
 - `dep/`：构建 `.zFont` 所需的 Z 系运行时闭包（303 个文件），含 `Z.MemoryRaster`（`TFontRaster`、光栅、AGG、JPEG/PNG/WebP）、`Z.Core`、`Z.FastGBK` 等。
 - `pmmake.pms`：PascalMake 工程脚本，三个程序全部由它生成 `.lpi` 并用 `lazbuild` 构建。
-- `source-data/`：CodeBuilder 与 Pascal unit rewriter 的工程配置留档、以及构建产物与截图的清单 `manifest.json`。
+- `source-data/`：依赖闭包 CodeBuilder 配置、Pascal unit rewriter 的初始拆仓作业留档（路径已脱敏）、以及构建产物与截图的清单 `manifest.json`。6 个 `Z.FontBuilder.*` 业务单元依赖 Windows GDI，属平台相关库，源码唯一归口本仓库 `src/`，不再从外部共享库导出；详见 `source-data/codebuilder/README.md`。
 - `docs/`：本设计、旧 FMX 工具对照、MCP API 与验证记录。
 
 ## 3. 构建流水线

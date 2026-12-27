@@ -112,7 +112,7 @@ pmmake pmmake.pms --build
 - `dep/`：Z 系运行时闭包，303 个文件（195 个 `.pas`、105 个 `.inc`、2 个 `.obj`、1 个 `.RES`）。
 - `pmmake.pms`：PascalMake 工程定义。
 - `scripts/`：`build.ps1`（pmmake 构建封装）、`smoke_test.ps1`（CLI + MCP 冒烟）。
-- `source-data/`：CodeBuilder 配置、Pascal unit rewriter 作业（路径已脱敏）、产物与截图清单 `manifest.json`。
+- `source-data/`：依赖闭包导出的 CodeBuilder 配置、Pascal unit rewriter 初始拆仓作业（路径已脱敏）、产物与截图清单 `manifest.json`；`src/` 业务单元直接归口本仓库（平台相关库不寄放外部共享库），说明见 `source-data/codebuilder/README.md`。
 - 根目录：`README.md`、`README_en.md`、`llms.txt`、`LICENSE`、`LICENSE_OVERVIEW.md`、`THIRD_PARTY_NOTICES.md`、`PLATFORM_COMPATIBILITY.md`、`CHANGELOG.md`、`LICENSES/`。
 
 ## 授权与法律风险自评清单

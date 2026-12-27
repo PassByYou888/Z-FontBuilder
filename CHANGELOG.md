@@ -2,6 +2,10 @@
 
 本项目遵循语义化版本；版本号与 `src/Z.FontBuilder.Types.pas` 的 `FBAppVersion` 保持一致。
 
+## 仓库维护（2026-12-27）
+
+- 明确 `src/Z.FontBuilder.*.pas` 为平台相关库的唯一源码归口（依赖 Windows GDI，不再寄放平台无关共享库）；`source-data/codebuilder/Z-FontBuilder.code_cfg` 移除历史 `src` 导出规则，仅保留依赖闭包导出配方，并新增 `source-data/codebuilder/README.md`。无功能改动，版本保持 v1.1.0。
+
 ## v1.1.0（2026-12-27）字形锐利美化 + CORE 精简字符集
 
 ### 新增

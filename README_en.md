@@ -111,7 +111,7 @@ pmmake pmmake.pms --build
 - `dep/`: Z runtime closure, 303 files (195 `.pas`, 105 `.inc`, 2 `.obj`, 1 `.RES`).
 - `pmmake.pms`: PascalMake project definition.
 - `scripts/`: `build.ps1` (pmmake wrapper), `smoke_test.ps1` (CLI + MCP smoke test).
-- `source-data/`: CodeBuilder config, Pascal unit rewriter job (paths sanitised), artifact and screenshot manifest `manifest.json`.
+- `source-data/`: dependency-closure CodeBuilder config, initial Pascal unit rewriter job (paths sanitised), artifact and screenshot manifest `manifest.json`; the `src/` business units are owned directly by this repository (platform-specific code is not stored in an external shared library), see `source-data/codebuilder/README.md`.
 
 ## License risk self-assessment
 
