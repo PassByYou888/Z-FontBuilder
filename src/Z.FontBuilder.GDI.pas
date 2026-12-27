@@ -18,8 +18,16 @@ type
       cell width  = horizontal advance of the glyph at the requested point size,
       cell height = 2 * point size (the same 2x cell the original FMX builder
       produced), glyph baseline sits near the bottom of the cell.
-    With Antialias on the glyph is rasterized at 4x and box filtered down
-    (Antialias32 + Scale(1/4)), identical to the original builder pipeline. }
+
+    Legacy AA mode (Beautify off): glyph is rasterized at 4x, then softened by
+    Antialias32 and bilinearly scaled down (Antialias32 + Scale(1/4)) - the
+    original FMX builder pipeline.  That double filter leaves a grey halo.
+
+    Beautify mode (AA + Beautify on, default): glyph is rasterized at 4x with
+    GDI grayscale AA, downsampled with an exact 4x4 box average (true area
+    coverage, no intermediate blur) and passed through a narrow S-curve.  The
+    cell keeps anti-aliasing but the transition is one pixel wide and the
+    stems stay solid, so linearly sampled text looks crisp instead of foggy. }
   TGDIGlyphRenderer = class(TCore_Object_Intermediate)
   private
     FOption: TFontBuildOption;
@@ -34,6 +42,10 @@ type
     FAscent: Integer;
     FDescent: Integer;
     FLineTop4: Integer;
+    FBeautify: Boolean;
+    FBoxDiv: Integer;
+    FSharpLUT: array [0 .. 255] of Byte;
+    procedure BuildSharpLUT;
   public
     constructor Create(const opt: TFontBuildOption);
     destructor Destroy; override;
@@ -53,6 +65,35 @@ implementation
 uses
   Math;
 
+const
+  { S-curve window applied to the 4x4 box-averaged coverage in Beautify mode.
+    Values at or below SharpLo become fully transparent, at or above SharpHi
+    fully opaque; between them a smoothstep narrows the AA edge without
+    turning it into a jagged 1-bit mask. }
+  FBSharpLo = 0.22;
+  FBSharpHi = 0.78;
+
+procedure TGDIGlyphRenderer.BuildSharpLUT;
+var
+  i: Integer;
+  c, t: Double;
+begin
+  for i := 0 to 255 do
+    begin
+      c := i / 255.0;
+      if c <= FBSharpLo then
+          FSharpLUT[i] := 0
+      else if c >= FBSharpHi then
+          FSharpLUT[i] := 255
+      else
+        begin
+          t := (c - FBSharpLo) / (FBSharpHi - FBSharpLo);
+          t := t * t * (3 - 2 * t);
+          FSharpLUT[i] := Round(t * 255.0);
+        end;
+    end;
+end;
+
 constructor TGDIGlyphRenderer.Create(const opt: TFontBuildOption);
 var
   px, wantH, i: Integer;
@@ -65,6 +106,10 @@ begin
   inherited Create;
   FOption := opt;
   if opt.Antialias then FScale := 4 else FScale := 1;
+  FBeautify := opt.Antialias and opt.Beautify;
+  FBoxDiv := FScale * FScale;
+  if FBeautify then
+      BuildSharpLUT;
   FCellH := opt.FontSize * 2;
   px := Round(opt.FontSize * 96 / 72);
   if px < 4 then px := 4;
@@ -141,7 +186,7 @@ function TGDIGlyphRenderer.MakeCharRaster(c: USystemChar): TMRaster;
 var
   wc: array [0 .. 1] of WideChar;
   sz: TSize;
-  w4, h4, x, y, v: Integer;
+  w4, h4, w1, x, y, sx, sy, x1, y1, sum, v, a: Integer;
   row: PByte;
   tmp, dst: TMRaster;
   r: TRect;
@@ -160,6 +205,39 @@ begin
       FillChar(FBits[y * FMaxW * 4], w4 * 4, 0);
   TextOutW(FDC, 0, FLineTop4, @wc[0], 1);
 
+  if FBeautify then
+    begin
+      { Beautify path: exact box downsample from the 4x DIB + S-curve LUT.
+        Avoids Antialias32 (an extra 4-neighbour blur) and the bilinear Scale
+        chain, both of which widened the edge into a grey halo. }
+      w1 := Round(w4 / FScale);
+      if w1 < 1 then w1 := 1;
+      if w1 > FCellH then w1 := FCellH;
+      dst := NewRaster();
+      dst.SetSize(w1, FCellH, RColorF(0, 0, 0));
+      for y1 := 0 to FCellH - 1 do
+        begin
+          for x1 := 0 to w1 - 1 do
+            begin
+              sum := 0;
+              for sy := 0 to FScale - 1 do
+                begin
+                  row := FBits + (y1 * FScale + sy) * FMaxW * 4;
+                  for sx := 0 to FScale - 1 do
+                    if (x1 * FScale + sx) < w4 then
+                        Inc(sum, row[(x1 * FScale + sx) * 4]);
+                end;
+              v := (sum + (FBoxDiv div 2)) div FBoxDiv;
+              a := FSharpLUT[v];
+              if a > 0 then
+                  dst[x1, y1] := RColorF(a / 255, a / 255, a / 255);
+            end;
+        end;
+      Result := dst;
+      exit;
+    end;
+
+  { legacy path (AA off, or Beautify off): original pipeline }
   tmp := NewRaster();
   tmp.SetSize(w4, h4, RColorF(0, 0, 0));
   for y := 0 to h4 - 1 do

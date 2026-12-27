@@ -43,7 +43,12 @@ uses Z.FontBuilder.GDI;
 function MakeFontInfoText(const opt: TFontBuildOption): string;
 begin
   Result := opt.FontName;
-  if opt.Antialias then Result := Result + ' (AA)';
+  if opt.Antialias then
+    begin
+      Result := Result + ' (AA)';
+      if opt.Beautify then
+          Result := Result + ' (Sharp)';
+    end;
   if opt.Bold then Result := Result + '(BOLD)';
   if opt.Italic then Result := Result + '(Italic)';
 end;

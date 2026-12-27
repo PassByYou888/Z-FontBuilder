@@ -3,7 +3,7 @@
 
   Tools:
     fontbuilder_list_fonts     filter?, limit?
-    fontbuilder_build_font     font, size?, out_dir?, aa?, bold?, italic?, ascii?, gbk?, full?, overwrite?, sample?
+    fontbuilder_build_font     font, size?, out_dir?, aa?, beautify?, bold?, italic?, core?, ascii?, gbk?, full?, overwrite?, sample?
     fontbuilder_inspect_zfont  path
     fontbuilder_selfcheck      - }
 
@@ -29,7 +29,7 @@ function ToolListJSON: string;
 begin
   Result := '[' +
     '{"name":"fontbuilder_list_fonts","description":"List installed Windows system font families (sorted, unique, without @ vertical variants).","inputSchema":{"type":"object","properties":{"filter":{"type":"string","description":"case-insensitive substring filter"},"limit":{"type":"integer","description":"max names returned, default 200"}}}},' +
-    '{"name":"fontbuilder_build_font","description":"Build a Z raster engine .zFont glyph atlas from an installed system font. Options mirror the original FMX Font Builder: size in points, antialias, bold, italic and ASCII/GBK/FULL charset flags.","inputSchema":{"type":"object","properties":{"font":{"type":"string","description":"font family name, e.g. Tahoma"},"size":{"type":"integer","description":"point size 4..512, default 36"},"out_dir":{"type":"string","description":"output directory, default fonts"},"aa":{"type":"boolean","description":"antialias (4x supersample), default true"},"bold":{"type":"boolean"},"italic":{"type":"boolean"},"ascii":{"type":"boolean","description":"Z.FastGBK visible charset"},"gbk":{"type":"boolean","description":"GBK charset, default true"},"full":{"type":"boolean","description":"all BMP code points above 255"},"overwrite":{"type":"boolean","description":"rebuild when target exists"},"sample":{"type":"boolean","description":"only 95 printable ASCII probe glyphs (fast)"}},"required":["font"]}},' +
+    '{"name":"fontbuilder_build_font","description":"Build a Z raster engine .zFont glyph atlas from an installed system font. Default charset is CORE: Chinese hanzi + Chinese symbols + printable ASCII + BMP emoji symbols (other scripts omitted). AA glyphs are beautified (crisp edges) by default. Legacy ASCII/GBK/FULL flags remain available.","inputSchema":{"type":"object","properties":{"font":{"type":"string","description":"font family name, e.g. Tahoma"},"size":{"type":"integer","description":"point size 4..512, default 36"},"out_dir":{"type":"string","description":"output directory, default fonts"},"aa":{"type":"boolean","description":"antialias (4x supersample), default true"},"beautify":{"type":"boolean","description":"crisp glyph beautification (exact 4x4 box downsample + S-curve), default true"},"bold":{"type":"boolean"},"italic":{"type":"boolean"},"core":{"type":"boolean","description":"curated Chinese + Chinese symbols + English + English symbols + BMP emoji charset, default true"},"ascii":{"type":"boolean","description":"printable ASCII only; supplying a legacy flag without core disables CORE"},"gbk":{"type":"boolean","description":"legacy broad GBK flag"},"full":{"type":"boolean","description":"legacy all BMP code points above 255"},"overwrite":{"type":"boolean","description":"rebuild when target exists"},"sample":{"type":"boolean","description":"only 95 printable ASCII probe glyphs (fast)"}},"required":["font"]}},' +
     '{"name":"fontbuilder_inspect_zfont","description":"Read metadata (font info, size, glyph count, atlas size) of an existing .zFont file.","inputSchema":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}},' +
     '{"name":"fontbuilder_selfcheck","description":"Build a 95 glyph probe font, read it back and verify metadata. Fast health check.","inputSchema":{"type":"object","properties":{}}}' +
     ']';
@@ -94,28 +94,41 @@ var
   overwrite_, sample: Boolean;
   res: TFontBuildResult;
   ok: Boolean;
+  legacySpecified: Boolean;
   text_: string;
 begin
+  opt := DefaultFontBuildOption;
   opt.FontName := ArgStr(args, 'font', '');
   opt.FontSize := ArgInt(args, 'size', FBDefaultSize);
   opt.Antialias := ArgBool(args, 'aa', True);
+  opt.Beautify := ArgBool(args, 'beautify', True);
   opt.Bold := ArgBool(args, 'bold', False);
   opt.Italic := ArgBool(args, 'italic', False);
+  legacySpecified := (args <> nil) and
+    ((args.Prop('ascii') <> nil) or (args.Prop('gbk') <> nil) or (args.Prop('full') <> nil));
+  if (args = nil) or (args.Prop('core') = nil) then
+    begin
+      { a legacy charset flag without an explicit core flag selects legacy mode }
+      opt.CharsetCore := not legacySpecified;
+    end
+  else
+      opt.CharsetCore := ArgBool(args, 'core', True);
   opt.CharsetASCII := ArgBool(args, 'ascii', False);
-  opt.CharsetGBK := ArgBool(args, 'gbk', True);
+  opt.CharsetGBK := ArgBool(args, 'gbk', False);
   opt.CharsetFULL := ArgBool(args, 'full', False);
   outDir := ArgStr(args, 'out_dir', 'fonts');
   overwrite_ := ArgBool(args, 'overwrite', False);
   sample := ArgBool(args, 'sample', False);
   if sample then
     begin
-      opt.CharsetASCII := True; opt.CharsetGBK := False; opt.CharsetFULL := False;
+      opt.CharsetASCII := True; opt.CharsetCore := False; opt.CharsetGBK := False; opt.CharsetFULL := False;
       ok := BuildFontFileFromChars(opt, GenerateVisibleAsciiChars, outDir, overwrite_, res);
     end
   else
       ok := BuildFontFile(opt, outDir, overwrite_, res);
-  text_ := Format('{"ok":%s,"skipped":%s,"file":%s,"glyphs":%d,"bytes":%d,"message":%s}',
-    [BoolText(ok), BoolText(res.Skipped), JsonQuote(res.FileName), res.GlyphCount, res.ByteSize, JsonQuote(res.Message)]);
+  text_ := Format('{"ok":%s,"skipped":%s,"file":%s,"glyphs":%d,"bytes":%d,"beautify":%s,"charset_core":%s,"message":%s}',
+    [BoolText(ok), BoolText(res.Skipped), JsonQuote(res.FileName), res.GlyphCount, res.ByteSize,
+     BoolText(opt.Beautify), BoolText(opt.CharsetCore), JsonQuote(res.Message)]);
   Result := TextContent(text_, not ok);
 end;
 
