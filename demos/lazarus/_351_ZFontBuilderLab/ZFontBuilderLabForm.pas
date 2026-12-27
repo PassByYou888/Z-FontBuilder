@@ -1,8 +1,10 @@
 ﻿{ Z-FontBuilder workbench form - Lazarus LCL (Windows).
 
   Purpose: pick one or more installed system fonts, configure the same options
-  as the original FMX Font Builder (size, AA, BOLD, Italic, ASCII/GBK/FULL),
-  preview the font and build .zFont files for the Z raster engine.
+  as the original FMX Font Builder (size, AA, BOLD, Italic, charset) plus the
+  crisp glyph beautifier and the curated CORE charset (Chinese + Chinese
+  symbols + English + English symbols + BMP emoji), preview the font and build
+  .zFont files for the Z raster engine.
 
   Click path: left list check fonts (or click to preview) -> adjust options ->
   "生成所选字体 (.zFont)" -> output directory shows built files in the log. }
@@ -32,9 +34,11 @@ type
     lblSize: TLabel;
     edtSize: TEdit;
     chkAA: TCheckBox;
+    chkBeautify: TCheckBox;
     chkBold: TCheckBox;
     chkItalic: TCheckBox;
     chkSample: TCheckBox;
+    chkCore: TCheckBox;
     chkASCII: TCheckBox;
     chkGBK: TCheckBox;
     chkFULL: TCheckBox;
@@ -232,8 +236,8 @@ begin
   c.Font.Size := 11;
   c.Font.Style := [];
   c.Font.Color := clGray;
-  c.TextOut(12, 8 + sz + 18, Format('字体：%s   字号：%s pt   AA=%s  BOLD=%s  Italic=%s', [name, Trim(edtSize.Text),
-    BoolText(chkAA.Checked), BoolText(chkBold.Checked), BoolText(chkItalic.Checked)]));
+  c.TextOut(12, 8 + sz + 18, Format('字体：%s   字号：%s pt   AA=%s  美化=%s  CORE=%s  BOLD=%s  Italic=%s', [name, Trim(edtSize.Text),
+    BoolText(chkAA.Checked), BoolText(chkBeautify.Checked), BoolText(chkCore.Checked), BoolText(chkBold.Checked), BoolText(chkItalic.Checked)]));
 end;
 
 procedure TZFontBuilderLabForm.BrowseClick(Sender: TObject);
@@ -257,11 +261,13 @@ end;
 
 function TZFontBuilderLabForm.BuildOptionFor(const name: string; sample: Boolean): TFontBuildOption;
 begin
-  Result := MakeFontBuildOption(name, StrToIntDef(Trim(edtSize.Text), FBDefaultSize),
-    chkAA.Checked, chkBold.Checked, chkItalic.Checked, chkASCII.Checked, chkGBK.Checked, chkFULL.Checked);
+  Result := MakeFontBuildOptionEx(name, StrToIntDef(Trim(edtSize.Text), FBDefaultSize),
+    chkAA.Checked, chkBeautify.Checked, chkBold.Checked, chkItalic.Checked,
+    chkASCII.Checked, chkCore.Checked, chkGBK.Checked, chkFULL.Checked);
   if sample then
     begin
       Result.CharsetASCII := True;
+      Result.CharsetCore := False;
       Result.CharsetGBK := False;
       Result.CharsetFULL := False;
     end;
