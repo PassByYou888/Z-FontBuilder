@@ -4,26 +4,29 @@
 
 ## 核心事实
 
-- 项目名：Z-FontBuilder（v1.0.0，2026-12-27）
+- 项目名：Z-FontBuilder（v1.1.0，2026-12-27）
 - 许可证：GPL-3.0-or-later（见 LICENSE、LICENSE_OVERVIEW.md、THIRD_PARTY_NOTICES.md、LICENSES/）
 - 平台：Windows 10 / 11 x64（已验证 Windows 11 x64，Lazarus + FPC 3.2.2）
 - 源码：`src/Z.FontBuilder.{Types,Charset,GDI,Core,JSON,MCP}.pas`；`cli/zfontbuilder-cli.lpr`；`mcp/zfontbuilder-mcp.lpr`；`demos/lazarus/_351_ZFontBuilderLab/`
 - 构建：`pmmake pmmake.pms --build`，产物输出到 `demos/lazarus/Binary/`
-- 字体命名：`<字体名（空格换下划线）>_[(BOLD)]<字号 pt>[(Italic)][(ASCII)][(GBK)][(FULL)].zFont`
+- 字体命名：`<字体名（空格换下划线）>_[(BOLD)]<字号 pt>[(Italic)][(ASCII 仅独有)][(CORE)][(GBK)][(FULL)].zFont`
+- 默认字符集（v1.1）：CORE = 中文 U+4E00..U+9FFF + 中文符号/全角 + 95 可打印 ASCII + 英文标点 + BMP Emoji/符号区；省略假名/谚文/希腊/西里尔等
+- 默认光栅（v1.1）：AA 开启时启用 Beautify（4×4 盒式降采样 + smoothstep S 曲线 LUT），`FontInfo` 追加 ` (Sharp)`，边缘锐利清晰
 
 ## 快速上手
 
 - CLI 自检：`zfontbuilder-cli.exe --selfcheck`
-- CLI 旧版 8 参数：`zfontbuilder-cli.exe Tahoma 28 <输出目录> 1 0 1 0 0`（AA, BOLD, ASCII, GBK, FULL）
-- CLI 命名参数：`zfontbuilder-cli.exe --font=Tahoma --size=28 --out=fonts --aa=1 --bold=0 --italic=0 --ascii=1 --gbk=0 --full=0 --overwrite`
-- 快速示例（95 字符）：`zfontbuilder-cli.exe --sample --font=Tahoma --size=28 --out=fonts`
+- CLI 默认 CORE + 锐利美化：`zfontbuilder-cli.exe --font="Microsoft YaHei UI" --size=28 --out=fonts --aa=1 --beautify=1 --overwrite`
+- CLI 旧版 8 参数：`zfontbuilder-cli.exe Tahoma 28 <输出目录> 1 0 1 0 0`（AA, BOLD, ASCII, GBK, FULL；此形式保持旧语义，CORE 关闭）
+- CLI 命名参数：`zfontbuilder-cli.exe --font=Tahoma --size=28 --out=fonts --aa=1 --beautify=1 --bold=0 --italic=0 --core=1 --overwrite`（也支持 `--sharp=` 别名）
+- 快速示例（95 ASCII）：`zfontbuilder-cli.exe --sample --font=Tahoma --size=28 --out=fonts`
 - 字体列表 / 检视：`--list-fonts[=filter]`、`--inspect=<file.zFont>`
-- MCP：`zfontbuilder-mcp.exe`（stdio JSON-RPC，协议 2025-06-18），工具 `fontbuilder_list_fonts`、`fontbuilder_build_font`、`fontbuilder_inspect_zfont`、`fontbuilder_selfcheck`
-- 工作台：`ZFontBuilderLab.exe`，开关 `--demo`（自动构建 Tahoma 28 pt 95 字符示例）、`--auto`（无界面自检）、`--version`
+- MCP：`zfontbuilder-mcp.exe`（stdio JSON-RPC，协议 2025-06-18），工具 `fontbuilder_list_fonts`、`fontbuilder_build_font`（支持 `beautify`/`core`）、`fontbuilder_inspect_zfont`、`fontbuilder_selfcheck`
+- 工作台：`ZFontBuilderLab.exe`（默认勾选 AA / 美化（锐利）/ CORE），开关 `--demo`（自动构建 Tahoma 28 pt 95 字符示例）、`--auto`（无界面自检）、`--version`
 
 ## 文档索引
 
-- `docs/DESIGN.md`：系统设计、构建流水线、字符集语义、字形去重、性能
+- `docs/DESIGN.md`：系统设计、构建流水线、锐利美化、CORE 字符集、字形去重、性能
 - `docs/LEGACY_FMX.md`：旧 Delphi FMX Font Builder 的功能、8 参数、文件规则对照
 - `docs/MCP_API.md`：MCP 工具参数与返回 JSON
 - `docs/verification.md`：构建、CLI、MCP、工作台验证记录与已知限制
@@ -31,11 +34,14 @@
 - `CHANGELOG.md`：版本变更
 - `source-data/manifest.json`：构建产物与截图的尺寸与 SHA-256 清单
 - `demos/screenshots/lab_demo.png`、`demos/screenshots/lab_selfcheck.png`：工作台真实运行截图
+- `demos/screenshots/sharp_compare.png`：锐利美化 vs 旧 AA vs 无 AA 光栅渲染对照
+- `demos/screenshots/core_showcase.png`：CORE 字符集（中英/符号/BMP Emoji）光栅渲染展示
 
 ## 关键约束
 
 - 字形栅格化只用 Windows GDI；非 Windows 平台不支持构建。
-- 字集判据来自 `Z.FastGBK.IfGBKChar`：ASCII / GBK / FULL 三个开关覆盖的都是大字符集（Tahoma 下约 6.5 万码点）；要小集合请用「快速示例 / --sample」的 95 个可打印 ASCII。
+- `.zFont` 字符表是 16 位 UTF-16 索引（0..0xFFFF）：CORE 只能收录 BMP 字符，补充平面 Emoji（U+1F000+）无法写入。
+- 旧 `ASCII / GBK / FULL` 开关保留兼容；`ASCII` 现在是 95 个可打印 ASCII；`GBK / FULL` 仅在 CORE 关闭时生效，且依赖 `Z.FastGBK` 数据，不再作为推荐路径。
 - `.zFont` 图集由 `TFontRaster.Build` 做 MD5 去重，所以构建报告的 `glyphs`（请求字符数）大于检视/读回的 `glyphs`（去重后开启字形数）。
 - 生成产物只含字形位图，字体的再分发授权归字体权利人。
 - 仓库不提交 exe、`Temp/`、`Binary/`、`*.zFont`、日志等构建产物。

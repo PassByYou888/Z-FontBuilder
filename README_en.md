@@ -10,7 +10,9 @@
 
 ## What it does for you
 
-- **Fonts for the Z raster engine**: pick an installed system font, choose point size, antialias (AA), BOLD, Italic and charsets, and get a `.zFont` glyph atlas that `TFontRaster` can load directly.
+- **Fonts for the Z raster engine**: pick an installed system font, choose point size, antialias (AA), **beautify (sharp edges)**, BOLD, Italic and charset, and get a `.zFont` glyph atlas that `TFontRaster` can load directly.
+- **Crisp edges (v1.1)**: with AA on, the default "beautify" path skips the old blur-prone chain and reads the 4x supersampled GDI DIB directly: exact 4x4 box downsampling followed by a smoothstep S-curve LUT (`FontInfo` appends ` (Sharp)`). Edges stay crisp after the Z engine's linear sampling instead of looking hazy.
+- **Curated CORE charset (v1.1 default)**: by default only **Chinese (U+4E00..U+9FFF) + Chinese punctuation/full-width symbols + 95 printable ASCII + English punctuation + BMP emoji/symbol blocks** are generated; kana, hangul, Greek, Cyrillic and other scripts are omitted. The atlas shrinks dramatically (Microsoft YaHei UI 28 pt: 6.46 MB vs 28.18 MB for the legacy GBK build, about -77%).
 - **Same habits as the old tool**: the CLI accepts the legacy 8 positional arguments, and keeps the file naming rule (`Tahoma_(BOLD)18(ASCII).zFont`), the `FontInfo` string and the skip-if-exists behaviour. The workbench mirrors the old FMX form: font list, filter, options and preview.
 - **One core, three front ends**: batch CLI, MCP server for AI clients, and the LCL workbench all share the same six `Z.FontBuilder.*` units.
 - **Dependencies included**: `dep/` is the 303-file closure needed to compile `Z.MemoryRaster` (Z base units, raster library, AGG, JPEG/PNG/WebP, `Z.FastGBK`). No external packages or DLLs.
@@ -26,8 +28,11 @@ Unzip the portable package from the Releases page and run (Windows 10 / 11 x64):
 # 2) Legacy 8 positional args: fontName fontSize savePath AA BOLD ASCII GBK FULL
 .\zfontbuilder-cli.exe Tahoma 28 fonts 1 0 1 0 0
 
-# 3) Named flags (quick sample: 95 printable ASCII glyphs only)
+# 3) Quick sample (95 printable ASCII glyphs only, for smoke tests)
 .\zfontbuilder-cli.exe --sample --font=Tahoma --size=28 --out=fonts --overwrite
+
+# 3b) Default CORE charset + sharp beautify build of a Chinese system font
+.\zfontbuilder-cli.exe --font="Microsoft YaHei UI" --size=28 --out=fonts --aa=1 --beautify=1 --overwrite
 
 # 4) List font families / inspect a built file
 .\zfontbuilder-cli.exe --list-fonts=tahoma
@@ -53,19 +58,24 @@ MCP client configuration (stdio):
 ## CLI cheat sheet
 
 - Legacy form: `zfontbuilder-cli <fontName> <fontSize> <savePath> <AA> <BOLD> <ASCII> <GBK> <FULL>`
-- Named flags: `--font= --size= --out= --aa= --bold= --italic= --ascii= --gbk= --full= [--overwrite]`
+- Named flags: `--font= --size= --out= --aa= --beautify= --bold= --italic= --core= --ascii= --gbk= --full= [--overwrite]` (`--sharp=` is an alias of `--beautify=`)
 - Helpers: `--sample` (95-glyph probe), `--list-fonts[=filter]`, `--inspect=<file.zFont>`, `--selfcheck`, `--version`, `--help`
-- Booleans accept `1/0/true/false/yes/no/on/off`; `--size` range is 4..512; at least one of `--ascii/--gbk/--full` must be on.
+- Booleans accept `1/0/true/false/yes/no/on/off`; `--size` range is 4..512. Named flags default to `--core=1` when no charset switch is given; explicitly passing legacy flags (`--ascii/--gbk/--full`) without `--core` turns CORE off for legacy compatibility.
 - Workbench switches: `--demo` (auto sample), `--auto` (headless self-check, exit code 0/1), `--version`.
 
-> **Charset note**: the `ASCII` / `GBK` / `FULL` switches follow `Z.FastGBK.IfGBKChar` exactly; all of them cover large sets (about 65k BMP code points for Tahoma, not 95 characters). Use `--sample` or the workbench "quick sample" for a small probe. A full-set single-threaded build takes about 2.5 minutes (Tahoma 16 pt AA: 148 s, about 12 MB).
+> **Charset note (v1.1)**:
+> - **CORE (default)**: Chinese U+4E00..U+9FFF (~21k hanzi) + CJK/full-width punctuation + printable ASCII 0x20..0x7E + English punctuation + BMP emoji/symbol blocks (arrows, misc technical, geometric shapes, misc symbols, dingbats, supplemental arrows, plus © ® ™ ☺ ✓ ✈ etc.). Kana, hangul, Greek, Cyrillic and other scripts are deliberately omitted. Measured with Microsoft YaHei UI 28 pt: 22,614 requested chars → 21,864 deduplicated glyphs, 6,455,161 bytes, 73.9 s.
+> - **ASCII**: fixed at 95 printable ASCII characters (0x20..0x7E); `--sample` and the workbench "quick sample" use the same probe set.
+> - **GBK / FULL (legacy)**: kept for old command lines, only active when CORE is off; CORE is the new default and recommended path.
+> - **Emoji format limit**: the `.zFont` glyph table is indexed by 16-bit UTF-16 code units (0..0xFFFF), so only BMP symbol emoji fit; supplementary-plane emoji (U+1F000+, e.g. 😀 🚀) cannot be indexed by the current format and are omitted.
+> - Beautify only changes raster sampling / alpha shaping, not the charset; `--beautify=0` falls back to the legacy AA pipeline for A/B comparison.
 
 ## MCP tools
 
 `zfontbuilder-mcp.exe` speaks stdio JSON-RPC 2.0, protocol version `2025-06-18`, with four tools:
 
 - `fontbuilder_list_fonts`: list system font families (optional `filter` / `limit`)
-- `fontbuilder_build_font`: build a `.zFont` (`font`, `size`, `out_dir`, `aa`, `bold`, `italic`, `ascii`, `gbk`, `full`, `overwrite`, `sample`)
+- `fontbuilder_build_font`: build a `.zFont` (`font`, `size`, `out_dir`, `aa`, `beautify`, `bold`, `italic`, `core`, `ascii`, `gbk`, `full`, `overwrite`, `sample`); defaults `core=true`, `beautify=true`
 - `fontbuilder_inspect_zfont`: read back `.zFont` metadata (font info, size, glyph count, atlas size)
 - `fontbuilder_selfcheck`: 95-glyph probe self-check
 
@@ -95,7 +105,7 @@ pmmake pmmake.pms --build
 
 ## Repository layout
 
-- `src/`: six business units — `Z.FontBuilder.Types` (options, validation, naming), `Z.FontBuilder.Charset` (charset enumeration, 95-char probe, preview text), `Z.FontBuilder.GDI` (GDI glyph rasterizer, system font enumeration), `Z.FontBuilder.Core` (build / inspect / list facade), `Z.FontBuilder.JSON` (minimal JSON parser), `Z.FontBuilder.MCP` (stdio JSON-RPC server).
+- `src/`: six business units — `Z.FontBuilder.Types` (options, validation, naming, including `Beautify` / `CharsetCore`), `Z.FontBuilder.Charset` (CORE predicate, charset enumeration, 95-char probe, preview text), `Z.FontBuilder.GDI` (GDI glyph rasterizer with sharp 4x4 box downsample and S-curve LUT, system font enumeration), `Z.FontBuilder.Core` (build / inspect / list facade), `Z.FontBuilder.JSON` (minimal JSON parser), `Z.FontBuilder.MCP` (stdio JSON-RPC server).
 - `cli/zfontbuilder-cli.lpr`, `mcp/zfontbuilder-mcp.lpr`: the two console programs.
 - `demos/lazarus/_351_ZFontBuilderLab/`: LCL workbench with paired `ZFontBuilderLabForm.lfm` / `.pas` and the `.lpr` project; `demos/screenshots/` holds real run captures.
 - `dep/`: Z runtime closure, 303 files (195 `.pas`, 105 `.inc`, 2 `.obj`, 1 `.RES`).
@@ -131,34 +141,42 @@ Grouped by source files:
 
 ## Code statistics
 
-- Code lines (non-empty, non-comment): 218,925
-- Physical lines: 286,210
+- Code lines (non-empty, non-comment): 219,117
+- Physical lines: 286,470
 - Code files: 310 (`.pas` / `.lpr` / `.inc`)
-- Language: Pascal 218,925 lines (100%)
-- Breakdown (code lines): `src/` + `cli/` + `mcp/` + `demos/lazarus/_351_ZFontBuilderLab/` 1,773 lines (10 files); `dep/` 217,152 lines (300 `.pas` / `.inc` files, plus 2 `.obj` and 1 `.RES`).
+- Language: Pascal 219,117 lines (100%)
+- Breakdown (code lines): `src/` + `cli/` + `mcp/` + `demos/lazarus/_351_ZFontBuilderLab/` 1,965 lines (10 files); `dep/` 217,152 lines (300 `.pas` / `.inc` files, plus 2 `.obj` and 1 `.RES`).
 - Counting rule: code lines exclude `{ }`, `(* *)` and `//` comments and blank lines; binaries, form data (`.lfm`), project files (`.lpi` / `.pms`) and docs are not counted.
 
 ## Hypothetical AI Regeneration Cost Estimate
 
 > Note: this repository is not necessarily generated entirely by AI; much of it may be hand-written. The numbers below only answer "what if the whole project were regenerated by AI from scratch" and do not represent actual spending. Same basis as the other Z-Series repositories: December 2026 API list prices (1 USD ≈ 7.1 CNY), daytime work (no idle-time discounts), three or more failed attempts on average (1 success + 3 retries = 4 attempts), each attempt counted as 5x source tokens input and 2x output, no cache or batch discounts.
 
-- Source size: about 2,668,696 tokens (3.34 chars per token)
-- Hypothetical token usage: about 53,373,920 input tokens, 21,349,568 output tokens
-- DeepSeek (same Z-Series estimate basis): about CNY 1,056
-- Claude (same basis): about CNY 2,273
-- GPT (same basis): about CNY 2,273
+- Source size: about 2,672,037 tokens (3.34 chars per token)
+- Hypothetical token usage: about 53,440,740 input tokens, 21,376,296 output tokens
+- DeepSeek (same Z-Series estimate basis): about CNY 1,058
+- Claude (same basis): about CNY 2,276
+- GPT (same basis): about CNY 2,276
 
 ## Demo screenshots
 
 All captures are real windows of `ZFontBuilderLab.exe` taken with `PrintWindow` as-is (Windows 11 x64, 1920 × 1080 @ 100%), stored in `demos/screenshots/`, no retouching.
 
-**Workbench `--demo`**: loads Tahoma 28 pt AA with the 95-glyph quick sample, builds `Tahoma_28(ASCII).zFont` (24,476 bytes, 95 glyphs), prints the build result in the log and renders the live preview with the selected font.
+**Workbench `--demo`**: loads Tahoma 28 pt AA with beauty (sharp) enabled and the 95-glyph quick sample, builds `Tahoma_28(ASCII).zFont` (12,422 bytes, 95 glyphs), prints the build result in the log and renders the live preview with the selected font.
 
 ![](demos/screenshots/lab_demo.png)
 
-**Workbench self-check**: after clicking the self-check button, the log appends `self-check passed: Tahoma (AA) glyphs=95 size=24 atlas=300x568` and the status label shows the pass state.
+**Workbench self-check**: after clicking the self-check button, the log appends `自检通过: Tahoma (AA) (Sharp) glyphs=95 size=24 atlas=300x568` and the status label shows the pass state.
 
 ![](demos/screenshots/lab_selfcheck.png)
+
+**Sharp beautify A/B**: `TFontRaster` renders three Tahoma 28 pt fonts — gold is the new default `AA + Beautify`, pink is legacy AA, green is no AA — shown at native 28 px, linear-scaled 18 px / 13 px, 2x magnification and rotated -9°.
+
+![](demos/screenshots/sharp_compare.png)
+
+**CORE charset showcase**: Microsoft YaHei UI 28 pt `CORE` (Chinese + Chinese punctuation + English/punctuation + full-width + BMP emoji/symbol blocks, AA + sharp) rendered through `TFontRaster`; the omitted kana / hangul / Greek / Cyrillic lines stay blank, proving they are not in the atlas.
+
+![](demos/screenshots/core_showcase.png)
 
 ## About the author
 
