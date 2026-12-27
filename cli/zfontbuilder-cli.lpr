@@ -4,7 +4,11 @@
     zfontbuilder-cli <fontName> <fontSize> <savePath> <AA> <BOLD> <ASCII> <GBK> <FULL>
 
   Named flags:
-    --font=<name> --size=<pt> --out=<dir> --aa= --bold= --italic= --ascii= --gbk= --full=
+    --font=<name> --size=<pt> --out=<dir> --aa= --beautify= --bold= --italic=
+    --core= --ascii= --gbk= --full=
+    --core defaults on: Chinese hanzi + Chinese symbols + printable ASCII +
+    English symbols + BMP emoji symbols (kana/hangul/other scripts omitted).
+    --beautify defaults on: crisp AA glyphs (exact 4x4 box downsample + S-curve).
     --overwrite            rebuild even if the target .zFont already exists
     --list-fonts[=filter]  list installed family names
     --inspect=<file>       print metadata of an existing .zFont
@@ -33,11 +37,14 @@ procedure PrintHelp;
 begin
   WriteLn(FBAppName, ' ', FBAppVersion, ' - Z raster engine font builder');
   WriteLn('usage: zfontbuilder-cli <fontName> <fontSize> <savePath> <AA> <BOLD> <ASCII> <GBK> <FULL>');
-  WriteLn('       zfontbuilder-cli --font=Tahoma --size=28 --out=fonts --aa=1 --bold=0 --ascii=1 --gbk=1 --full=0 [--overwrite]');
+  WriteLn('       zfontbuilder-cli --font=Tahoma --size=28 --out=fonts [--aa=1 --beautify=1 --core=1 --overwrite]');
+  WriteLn('       zfontbuilder-cli --font=Tahoma --size=28 --out=fonts --aa=0 --ascii=1 --core=0');
   WriteLn('       zfontbuilder-cli --list-fonts[=filter]');
   WriteLn('       zfontbuilder-cli --inspect=<file.zFont>');
   WriteLn('       zfontbuilder-cli --sample --font=Tahoma --size=28 --out=fonts');
   WriteLn('       zfontbuilder-cli --selfcheck');
+  WriteLn('default charset: CORE = Chinese hanzi + Chinese symbols + printable ASCII + BMP emoji symbols');
+  WriteLn('default AA glyphs: BEAUTIFY=1 (crisp, exact 4x4 box downsample + S-curve)');
 end;
 
 procedure DoListFonts(const filter: string);
@@ -93,7 +100,7 @@ begin
   opt := gOpt;
   if gSample then
     begin
-      opt.CharsetASCII := True; opt.CharsetGBK := False; opt.CharsetFULL := False;
+      opt.CharsetASCII := True; opt.CharsetCore := False; opt.CharsetGBK := False; opt.CharsetFULL := False;
       ok := BuildFontFileFromChars(opt, GenerateVisibleAsciiChars, gOutDir, gOverwrite, res);
     end
   else
@@ -162,6 +169,7 @@ var
   hasLegacy: Boolean;
   wantListFonts, wantInspect: Boolean;
   inspectFile: string;
+  coreSpecified, legacyCharsetSpecified: Boolean;
 begin
   gExit := 0;
   gOpt := DefaultFontBuildOption;
@@ -174,6 +182,8 @@ begin
   inspectFile := '';
   filter := '';
   n := 0;
+  coreSpecified := False;
+  legacyCharsetSpecified := False;
 
   for i := 1 to ParamCount do
     begin
@@ -217,11 +227,30 @@ begin
               else if k = 'size' then gOpt.FontSize := StrToIntDef(v, gOpt.FontSize)
               else if k = 'out' then gOutDir := v
               else if k = 'aa' then gOpt.Antialias := ParseBoolText(v, True)
+              else if k = 'beautify' then gOpt.Beautify := ParseBoolText(v, True)
+              else if k = 'sharp' then gOpt.Beautify := ParseBoolText(v, True)
               else if k = 'bold' then gOpt.Bold := ParseBoolText(v, False)
               else if k = 'italic' then gOpt.Italic := ParseBoolText(v, False)
-              else if k = 'ascii' then gOpt.CharsetASCII := ParseBoolText(v, False)
-              else if k = 'gbk' then gOpt.CharsetGBK := ParseBoolText(v, False)
-              else if k = 'full' then gOpt.CharsetFULL := ParseBoolText(v, False);
+              else if k = 'core' then
+                begin
+                  gOpt.CharsetCore := ParseBoolText(v, True);
+                  coreSpecified := True;
+                end
+              else if k = 'ascii' then
+                begin
+                  gOpt.CharsetASCII := ParseBoolText(v, False);
+                  legacyCharsetSpecified := True;
+                end
+              else if k = 'gbk' then
+                begin
+                  gOpt.CharsetGBK := ParseBoolText(v, False);
+                  legacyCharsetSpecified := True;
+                end
+              else if k = 'full' then
+                begin
+                  gOpt.CharsetFULL := ParseBoolText(v, False);
+                  legacyCharsetSpecified := True;
+                end;
             end;
         end
       else
@@ -249,11 +278,18 @@ begin
       gOpt.FontSize := StrToIntDef(legacy[2], 0);
       gOutDir := legacy[3];
       gOpt.Antialias := ParseBoolText(legacy[4], True);
+      gOpt.Beautify := True;
       gOpt.Bold := ParseBoolText(legacy[5], False);
       gOpt.Italic := False;
       gOpt.CharsetASCII := ParseBoolText(legacy[6], False);
+      gOpt.CharsetCore := False;
       gOpt.CharsetGBK := ParseBoolText(legacy[7], False);
       gOpt.CharsetFULL := ParseBoolText(legacy[8], False);
+    end
+  else if (not coreSpecified) and legacyCharsetSpecified then
+    begin
+      { legacy --ascii/--gbk/--full flags given alone select legacy mode }
+      gOpt.CharsetCore := False;
     end;
 
   if (Trim(gOpt.FontName) = '') then
