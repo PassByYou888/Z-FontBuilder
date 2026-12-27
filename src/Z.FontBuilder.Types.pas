@@ -12,7 +12,7 @@ uses
 
 const
   FBAppName = 'Z-FontBuilder';
-  FBAppVersion = '1.1.1';
+  FBAppVersion = '1.1.2';
   FBFontExt = '.zFont';
   FBMinSize = 4;
   FBMaxSize = 512;
@@ -61,6 +61,7 @@ function MakeFontBuildOptionEx(const fontName: string; size: Integer; aa, beauti
 function OptionValid(const opt: TFontBuildOption): Boolean;
 function OptionErrorText(const opt: TFontBuildOption): string;
 function OptionCharsetCount(const opt: TFontBuildOption): Integer;
+function MakeFontFileStem(const FontName: string): string;
 function MakeFontFileName(const opt: TFontBuildOption): string;
 function OptionToText(const opt: TFontBuildOption): string;
 function ParseBoolText(const s: string; def: Boolean): Boolean;
@@ -133,11 +134,44 @@ begin
   if v then Result := s else Result := '';
 end;
 
+function MakeFontFileStem(const FontName: string): string;
+var
+  U: UnicodeString;
+  I, W: Integer;
+begin
+  { FPC file APIs on Windows do not reliably create non-ASCII file names, so
+    keep the on-disk stem ASCII-only.  Non-ASCII code points are encoded as
+    U<hex> tokens; the original family name is still stored in FontInfo. }
+  Result := '';
+  U := UTF8Decode(FontName);
+  for I := 1 to Length(U) do
+    begin
+      W := Ord(U[I]);
+      if W < 128 then
+        begin
+          if ((W >= 48) and (W <= 57)) or ((W >= 65) and (W <= 90)) or
+             ((W >= 97) and (W <= 122)) or (W = Ord('_')) or
+             (W = Ord('-')) or (W = Ord('.')) then
+            Result := Result + Char(W)
+          else
+            Result := Result + '_';
+        end
+      else
+        begin
+          if (Result <> '') and (Result[Length(Result)] <> '_') then
+            Result := Result + '_';
+          Result := Result + 'U' + IntToHex(W, 4);
+        end;
+    end;
+  if Result = '' then
+    Result := 'Font';
+end;
+
 function MakeFontFileName(const opt: TFontBuildOption): string;
 var
   s: string;
 begin
-  s := StringReplace(opt.FontName, ' ', '_', [rfReplaceAll]);
+  s := MakeFontFileStem(opt.FontName);
   { CORE already contains printable ASCII, so an extra (ASCII) tag is omitted
     when both are enabled.  Beautify is a rendering switch recorded in
     FontInfo, not in the file name (same convention as the AA switch). }

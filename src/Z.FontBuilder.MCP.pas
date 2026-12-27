@@ -238,26 +238,66 @@ begin
   end;
 end;
 
+procedure WriteStdoutRaw(const S: string);
+var
+  off, n: LongInt;
+begin
+  off := 1;
+  while off <= Length(S) do
+    begin
+      n := FileWrite(StdOutputHandle, S[off], Length(S) - off + 1);
+      if n <= 0 then Break;
+      Inc(off, n);
+    end;
+end;
+
 procedure RunMCPServer;
 var
-  line, resp: string;
+  buf: array[0..4095] of Byte;
+  pending, chunk, line: string;
+  start, i, n: LongInt;
+
+  procedure EmitLine(const RawLine: string);
+  var
+    s, resp: string;
+  begin
+    s := RawLine;
+    if (s <> '') and (s[Length(s)] = #13) then
+      SetLength(s, Length(s) - 1);
+    { tolerate UTF-8 BOM or stray control bytes some hosts prepend to the first line }
+    while (s <> '') and (s[1] <> '{') and (s[1] <> '[') do
+      Delete(s, 1, 1);
+    s := TrimRight(s);
+    if s = '' then Exit;
+    resp := HandleRequest(s);
+    if resp <> '' then
+      WriteStdoutRaw(resp + #10);
+  end;
+
 begin
-  SetTextLineEnding(Output, #10);
-  while not Eof(Input) do
-    begin
-      ReadLn(Input, line);
-      { tolerate UTF-8 BOM or stray control bytes some hosts prepend to the first line }
-      while (line <> '') and (line[1] <> '{') and (line[1] <> '[') do
-          Delete(line, 1, 1);
-      line := TrimRight(line);
-      if line = '' then continue;
-      resp := HandleRequest(line);
-      if resp <> '' then
+  { Read/write raw bytes: FPC TextFile I/O converts through the ANSI/OEM code
+    page on Windows, which corrupts UTF-8 Chinese font names in JSON input. }
+  SetMultiByteConversionCodePage(CP_UTF8);
+  pending := '';
+  repeat
+    n := FileRead(StdInputHandle, buf, SizeOf(buf));
+    if n <= 0 then Break;
+    SetLength(chunk, n);
+    Move(buf[0], chunk[1], n);
+    pending := pending + chunk;
+    start := 1;
+    for i := 1 to Length(pending) do
+      if pending[i] = #10 then
         begin
-          WriteLn(Output, resp);
-          Flush(Output);
+          line := Copy(pending, start, i - start);
+          EmitLine(line);
+          start := i + 1;
         end;
-    end;
+    if start > 1 then
+      Delete(pending, 1, start - 1);
+  until False;
+  if pending <> '' then
+    EmitLine(pending);
 end;
 
 end.

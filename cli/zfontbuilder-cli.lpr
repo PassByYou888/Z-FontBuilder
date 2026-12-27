@@ -26,6 +26,16 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Classes, Z.FontBuilder.Types, Z.FontBuilder.Charset, Z.FontBuilder.Core;
 
+function CmdArg(const Idx: Integer): string;
+begin
+  Result := ParamStr(Idx);
+{$IFDEF MSWINDOWS}
+  { FPC ParamStr returns the ANSI system code page (CP936 on Chinese
+    Windows); the builder expects UTF-8 family names and paths. }
+  Result := AnsiToUTF8(Result);
+{$ENDIF}
+end;
+
 var
   gExit: Integer;
   gOpt: TFontBuildOption;
@@ -187,7 +197,7 @@ begin
 
   for i := 1 to ParamCount do
     begin
-      s := ParamStr(i);
+      s := CmdArg(i);
       if (s = '--help') or (s = '-h') or (s = '/?') then
         begin
           PrintHelp;
