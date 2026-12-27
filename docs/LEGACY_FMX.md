@@ -1,6 +1,6 @@
 # 旧 FMX Font Builder 对照（LEGACY_FMX）
 
-Z-FontBuilder 是旧 Delphi FMX 原型「FMX Font Builder」的独立纯 Pascal 重写。本文记录旧工具的功能、选项、文件规则，以及重写后的对应关系与差异，保证原来用它生成 `.zFont` 的使用方式可以无缝迁移。
+Z-FontBuilder 是旧 Delphi FMX 原型「FMX Font Builder」的独立 Free Pascal + Lazarus LCL 重写（不含任何 Delphi 工程或 FMX 代码）。本文记录旧工具的功能、选项、文件规则，以及重写后的对应关系与差异，保证原来用它生成 `.zFont` 的使用方式可以无缝迁移。
 
 ## 1. 旧工具由两个程序组成
 

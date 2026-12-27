@@ -4,7 +4,7 @@
 
 Z-FontBuilder 把 Windows 已安装的系统字体（TrueType / OpenType，经 GDI 栅格化）构建成 Z 光栅引擎认识的 `.zFont` 字形图集文件。Z 系渲染器（`Z.DrawEngine` / `TFontRaster`）在运行时加载 `.zFont` 显示文字，所以凡是需要给 Z 系程序换字体、补字号、补字符集的场景，都由这个工具出字体文件。
 
-项目是纯 Pascal：不依赖 Delphi、FMX、VCL 或任何 Embarcadero 运行库，只用 Free Pascal + Lazarus LCL（仅工作台）+ Windows GDI。
+项目只面向 Free Pascal（FPC 3.2.2）+ Lazarus LCL（仅工作台）+ Windows GDI 构建：不提供 Delphi 工程，不依赖 Delphi、FMX、VCL 或任何 Embarcadero 运行库。
 
 三个程序共用同一套 `Z.FontBuilder.*` 核心单元：
 

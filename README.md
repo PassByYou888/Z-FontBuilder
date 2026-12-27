@@ -1,6 +1,6 @@
 # Z-FontBuilder
 
-> **Z 系开源项目**：纯 Pascal 的 Windows 系统字体 → Z 光栅引擎 `.zFont` 字形图集构建工具，包含命令行 `zfontbuilder-cli`、MCP stdio 服务 `zfontbuilder-mcp` 与 Lazarus LCL 图形工作台 `ZFontBuilderLab`。它是旧 Delphi FMX Font Builder 的独立重写，仓库自带 Z 系运行时闭包（`dep/`），克隆下来就能编译。
+> **Z 系开源项目**：纯 Free Pascal（FPC 3.2.2）+ Lazarus LCL 的 Windows 系统字体 → Z 光栅引擎 `.zFont` 字形图集构建工具，包含命令行 `zfontbuilder-cli`、MCP stdio 服务 `zfontbuilder-mcp` 与 Lazarus LCL 图形工作台 `ZFontBuilderLab`。它是旧 Delphi FMX Font Builder（Delphi/FMX 原型）的独立 Free Pascal + Lazarus LCL 重写，不依赖 Delphi、FMX 或 VCL；仓库自带 Z 系运行时闭包（`dep/`），克隆下来就能用 Lazarus + FPC 编译。
 
 - 展示与文档：<https://zpascal.net/>
 - 三套一键下载：[zpascal.net](https://zpascal.net/) · [GitHub Releases](https://github.com/PassByYou888/Z-FontBuilder/releases) · [Gitee Releases](https://gitee.com/passbyyou888/Z-FontBuilder/releases)
@@ -166,7 +166,7 @@ pmmake pmmake.pms --build
 
 **老张（QQ: 600585）** · GitHub：[PassByYou888](https://github.com/PassByYou888)
 
-把 Z 系里一直在用的 FMX Font Builder 独立成一个自足的纯 Pascal 开源项目：核心与界面解耦，CLI、MCP、LCL 工作台共用同一套 `.zFont` 构建流水线，并把依赖闭包一起开源，克隆下来就能编译、运行、改参数。
+把 Z 系里一直在用的 FMX Font Builder 独立成一个自足的纯 Free Pascal + Lazarus LCL 开源项目：核心与界面解耦，CLI、MCP、LCL 工作台共用同一套 `.zFont` 构建流水线，并把依赖闭包一起开源，克隆下来就能编译、运行、改参数。
 
 欢迎提 Issue、PR 或直接拿去集成。采用前请务必自行编译并验证你的实际场景。
 

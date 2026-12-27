@@ -5,7 +5,7 @@
 
 ## 1. 结论速览
 
-- 项目定位：纯 Pascal 的 Windows 系统字体 → Z 光栅引擎 `.zFont` 字形图集构建工具（CLI + MCP 服务 + Lazarus LCL 工作台）
+- 项目定位：纯 Free Pascal（FPC）+ Lazarus LCL 的 Windows 系统字体 → Z 光栅引擎 `.zFont` 字形图集构建工具（CLI + MCP 服务 + Lazarus LCL 工作台）
 - 根许可：**GPL-3.0-or-later**
 - SPDX 标识：`GPL-3.0-or-later`
 - 版权归属：Copyright (C) 2026 老张（PassByYou888）；第三方版权归各权利人

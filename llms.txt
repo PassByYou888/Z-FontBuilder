@@ -1,6 +1,6 @@
 # Z-FontBuilder
 
-> 纯 Pascal 的 Windows 系统字体 → Z 光栅引擎 .zFont 字形图集构建工具。包含命令行 `zfontbuilder-cli`、MCP stdio 服务 `zfontbuilder-mcp` 与 Lazarus LCL 工作台 `ZFontBuilderLab`；它是旧 Delphi FMX Font Builder 的独立重写，仓库自带 Z 系运行时闭包（dep/），不依赖外部包即可构建。许可 GPL-3.0-or-later。
+> 纯 Free Pascal（FPC 3.2.2）+ Lazarus LCL 的 Windows 系统字体 → Z 光栅引擎 .zFont 字形图集构建工具。包含命令行 `zfontbuilder-cli`、MCP stdio 服务 `zfontbuilder-mcp` 与 Lazarus LCL 工作台 `ZFontBuilderLab`；它是旧 Delphi FMX Font Builder 的独立 Free Pascal + Lazarus LCL 重写，不依赖 Delphi/FMX/VCL；仓库自带 Z 系运行时闭包（dep/），不依赖外部包即可用 Lazarus + FPC 构建。许可 GPL-3.0-or-later。
 
 ## 核心事实
 

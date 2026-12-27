@@ -8,7 +8,7 @@
 - 下列第三方组件中，能够核实的许可（MIT、BSD-3-Clause、Apache-2.0、IJG、AGG 2.4 Public License、LGPL-3.0-or-later）均与 GPL-3.0-or-later 兼容；许可全文已放在 [`LICENSES/`](LICENSES/)。
 - `dep/` 保留 Z 系母体单元名（`Z.*`）：其中既有作者原创的底座、光栅库与渲染引擎，也有多个第三方组件（AGG / AggPasMod、pascal_jls、CharLS 参考、IJG JPEG、libwebp 派生）。**`dep/` 不是全部作者原创。**
 - Z-FontBuilder 自身的业务代码为 `src/Z.FontBuilder.*.pas`（6 个单元：Types / Charset / GDI / Core / JSON / MCP）、`cli/`、`mcp/`、`demos/lazarus/_351_ZFontBuilderLab/`、`scripts/`、`docs/`，全部由作者编写，GPL-3.0-or-later。
-- Z-FontBuilder 是纯 Pascal 的 Windows 系统字体 → `.zFont` 字形图集构建工具：CLI、MCP 服务与 Lazarus LCL 工作台均直接调用 Windows GDI 取字形轮廓位图，再由 Z 光栅引擎（`Z.MemoryRaster` 的 `TFontRaster`）打包成 `.zFont`。它不依赖 Delphi、FMX 或任何 Embarcadero 运行库。
+- Z-FontBuilder 是纯 Free Pascal（FPC）+ Lazarus LCL 的 Windows 系统字体 → `.zFont` 字形图集构建工具：CLI、MCP 服务与 Lazarus LCL 工作台均直接调用 Windows GDI 取字形轮廓位图，再由 Z 光栅引擎（`Z.MemoryRaster` 的 `TFontRaster`）打包成 `.zFont`。它不依赖 Delphi、FMX 或任何 Embarcadero 运行库。
 
 ## 1. 逐项归属与许可
 
@@ -17,7 +17,7 @@
 - **文件**: `src/Z.FontBuilder.*.pas`（Types / Charset / GDI / Core / JSON / MCP）、`cli/zfontbuilder-cli.lpr`、`mcp/zfontbuilder-mcp.lpr`、`demos/lazarus/_351_ZFontBuilderLab/*`、`demos/screenshots/*`、`scripts/`、`docs/`、`source-data/`、根文档。
 - **版权**: Copyright (C) 2026 老张 (PassByYou888)。
 - **许可**: GPL-3.0-or-later。
-- **与旧 Delphi FMX 原型的关系**: `Z-FontBuilder` 是原 FMX Font Builder（一个窗体工具 + 一个 8 参数控制台工具）的独立纯 Pascal 重写：命令行兼容原来的 8 个位置参数与 `.zFont` 文件命名规则，工作台保留原有的字体列表 / 过滤 / 字号 / AA / BOLD / ASCII / GBK / FULL 选项。旧原型为同作者作品，不随本仓库分发，仓库内不包含任何 FMX 窗体、`.fmx` 资源或 Embarcadero 代码。
+- **与旧 Delphi FMX 原型的关系**: `Z-FontBuilder` 是原 FMX Font Builder（一个窗体工具 + 一个 8 参数控制台工具）的独立 Free Pascal + Lazarus LCL 重写（不依赖 Delphi/FMX/VCL）：命令行兼容原来的 8 个位置参数与 `.zFont` 文件命名规则，工作台保留原有的字体列表 / 过滤 / 字号 / AA / BOLD / ASCII / GBK / FULL 选项。旧原型为同作者作品，不随本仓库分发，仓库内不包含任何 FMX 窗体、`.fmx` 资源或 Embarcadero 代码。
 
 ### 1.2 AGG / AggPasMod 与光栅库闭包（`dep/Z.Agg.*`、`dep/Z.MemoryRaster.*`、`dep/Z.JLS.*`、`dep/Z.DrawEngine.pas`）
 

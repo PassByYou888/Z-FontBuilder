@@ -7,7 +7,7 @@
 - 平台：Windows 7 / 8；架构：x64；状态：不承诺；说明：未测试
 - 平台：Windows ARM64；架构：arm64；状态：未测试；说明：需 FPC 交叉编译与 LCL arm64 支持
 - 平台：macOS / Linux；架构：—；状态：不支持；说明：字形栅格化依赖 Windows GDI（`Z.FontBuilder.GDI` 整个单元在 `{$IFDEF MSWINDOWS}` 内），非 Windows 构建调用会抛异常
-- 平台：Delphi；架构：—；状态：未测试；说明：源码为 Object Pascal，使用 `{$DEFINE FPC_DELPHI_MODE}` 与 `dep/Z.Define.inc`；仅承诺 FPC 3.2.2 构建
+- 编译器范围：Free Pascal 3.2.2 + Lazarus LCL（FPC/LCL）；状态：已验证；说明：项目只提供 FPC/Lazarus 工程（`.lpr/.lpi` + `.lfm`），不提供 Delphi 工程，不依赖 Delphi、FMX、VCL，不以 Delphi 为支持目标（Z 系正在剥离 Delphi）；源码里的 `{$DEFINE FPC_DELPHI_MODE}` 只是 FPC 的 Delphi 语法兼容模式开关，用的是 FPC 编译器
 
 ## 2. 已验证环境
 
@@ -20,7 +20,7 @@
 
 - 能力：CLI 构建 `.zFont`（8 位置参数 + 命名参数）；Windows 11 x64：已验证（Tahoma 16 pt AA GBK 全量、Tahoma 18 pt AA BOLD ASCII 全量、24 / 28 pt 95 字符探针）；Windows 10 x64：预期可用；依据：纯 GDI + `TFontRaster`。
 - 能力：CLI `--list-fonts` / `--inspect` / `--selfcheck`；Windows 11 x64：已验证。
-- 能力：MCP stdio 服务 4 个工具；Windows 11 x64：已验证（完整会话 E2E）；Windows 10 x64：预期可用；依据：标准输入输出 + 纯 Pascal JSON。
+- 能力：MCP stdio 服务 4 个工具；Windows 11 x64：已验证（完整会话 E2E）；Windows 10 x64：预期可用；依据：标准输入输出 + 纯 FPC JSON 解析单元。
 - 能力：LCL 工作台（字体列表 / 过滤 / 选项 / 预览 / 生成 / 自检 / `--demo` / `--auto`）；Windows 11 x64：已验证；Windows 10 x64：预期可用；依据：LCL（Win32 控件集）。
 - 能力：斜体（Italic）选项；Windows 11 x64：代码路径已编译，未单独实拍对照。
 - 能力：高 DPI 缩放；状态：未实测。

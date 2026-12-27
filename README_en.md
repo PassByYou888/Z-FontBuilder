@@ -1,6 +1,6 @@
 # Z-FontBuilder
 
-> **A Z-Series open-source project**: a pure Object Pascal tool that turns installed Windows system fonts into `.zFont` glyph atlases for the Z raster engine. It ships a console CLI (`zfontbuilder-cli`), an MCP stdio server (`zfontbuilder-mcp`) and a Lazarus LCL workbench (`ZFontBuilderLab`). It is an independent rewrite of the legacy Delphi FMX Font Builder, and the repository bundles the whole Z runtime closure (`dep/`) so it builds out of the box.
+> **A Z-Series open-source project**: a pure Free Pascal (FPC 3.2.2) + Lazarus LCL tool that turns installed Windows system fonts into `.zFont` glyph atlases for the Z raster engine. It ships a console CLI (`zfontbuilder-cli`), an MCP stdio server (`zfontbuilder-mcp`) and a Lazarus LCL workbench (`ZFontBuilderLab`). It is an independent Free Pascal + Lazarus LCL rewrite of the legacy Delphi FMX Font Builder and does not depend on Delphi, FMX or VCL; the repository bundles the whole Z runtime closure (`dep/`) so it builds out of the box with Lazarus + FPC.
 
 - Showcase & docs: <https://zpascal.net/>
 - Downloads: [zpascal.net](https://zpascal.net/) · [GitHub Releases](https://github.com/PassByYou888/Z-FontBuilder/releases) · [Gitee Releases](https://gitee.com/passbyyou888/Z-FontBuilder/releases)
@@ -164,7 +164,7 @@ All captures are real windows of `ZFontBuilderLab.exe` taken with `PrintWindow` 
 
 **Lao Zhang (QQ: 600585)** · GitHub: [PassByYou888](https://github.com/PassByYou888)
 
-Turned the FMX Font Builder that the Z-Series has always used into a self-contained pure Object Pascal open-source project: core decoupled from UI, CLI / MCP / LCL workbench sharing one `.zFont` pipeline, with the dependency closure bundled so it compiles as cloned.
+Turned the FMX Font Builder that the Z-Series has always used into a self-contained pure Free Pascal + Lazarus LCL open-source project: core decoupled from UI, CLI / MCP / LCL workbench sharing one `.zFont` pipeline, with the dependency closure bundled so it compiles as cloned.
 
 Issues, PRs and direct integration are welcome. Please build and verify against your own scenario before use.
 

@@ -6,7 +6,7 @@
 
 ### 新增
 
-- 纯 Pascal 字体构建核心（6 个单元 `src/Z.FontBuilder.*.pas`）：
+- 纯 Free Pascal 字体构建核心（6 个单元 `src/Z.FontBuilder.*.pas`，FPC 3.2.2 + Lazarus LCL，不提供 Delphi 工程、不依赖 Delphi/FMX/VCL）：
   - `Z.FontBuilder.Types`：选项记录（字号 4..512、AA、BOLD、Italic、ASCII / GBK / FULL）、校验、`.zFont` 文件命名规则 `字体_[(BOLD)]字号[(Italic)][(ASCII)][(GBK)][(FULL)].zFont`。
   - `Z.FontBuilder.Charset`：按 `Z.FastGBK.IfGBKChar` 枚举 BMP 字符集，另有 95 个可打印 ASCII 探针字集。
   - `Z.FontBuilder.GDI`：Windows GDI 内存 DIB 字形栅格化（单元高 = 2 × 字号 pt，AA 时 4 倍超采样 + `Antialias32` + `Scale(1/4)`），系统字体家族枚举。
