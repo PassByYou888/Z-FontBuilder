@@ -16,12 +16,12 @@ type
   { Renders one character of a system font into a grayscale TMRaster cell.
     Cell layout follows the Z raster font atlas convention:
       cell width  = horizontal advance of the glyph at the requested point size,
-      cell height = 2 * point size (the same 2x cell the original FMX builder
+      cell height = 2 * point size (the same 2x cell the historic builder
       produced), glyph baseline sits near the bottom of the cell.
 
     Legacy AA mode (Beautify off): glyph is rasterized at 4x, then softened by
     Antialias32 and bilinearly scaled down (Antialias32 + Scale(1/4)) - the
-    original FMX builder pipeline.  That double filter leaves a grey halo.
+    historic AA pipeline.  That double filter leaves a grey halo.
 
     Beautify mode (AA + Beautify on, default): glyph is rasterized at 4x with
     GDI grayscale AA, downsampled with an exact 4x4 box average (true area

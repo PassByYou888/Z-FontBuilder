@@ -4,7 +4,7 @@
 #   - pmmake.exe (PascalMake)  -Pmmake <path>
 #   - lazbuild.exe / fpc.exe from a Lazarus installation (pmmake invokes them)
 #
-# Output: demos/lazarus/Binary/zfontbuilder-cli.exe, zfontbuilder-mcp.exe, ZFontBuilderLab.exe
+# Output: demos/lazarus/Binary/zfontbuilder-cli.exe, zfontbuilder-mcp.exe
 param(
   [string]$Pmmake = 'pmmake',
   [switch]$Rebuild,

@@ -2,7 +2,7 @@ Z-FontBuilder
 Copyright (C) 2026 老张 (PassByYou888)
 
 The original Z-FontBuilder source code under src\ (Z.FontBuilder.* units),
-cli\, mcp\, demos\lazarus\_351_ZFontBuilderLab\, docs\, scripts\, source-data\,
+cli\, mcp\, demos\, docs\, scripts\, source-data\,
 the documentation and the root files are licensed under the GNU General Public
 License, version 3 or later (GPL-3.0-or-later), except for third-party portions
 identified in THIRD_PARTY_NOTICES.md and LICENSES\. Those third-party portions
@@ -14,8 +14,8 @@ Z.Core, Z.PascalStrings, Z.UnicodeMixedLib, Z.MemoryRaster, Z.DrawEngine,
 Z.FastGBK, Z.Agg.* (AGG 2.4 Public License), Z.JLS.*, the JPEG / WebP / PNG
 raster codecs and the remaining Z.* helpers, so the repository builds without
 any external package. Z-FontBuilder is an independent implementation of a
-system font to .zFont atlas builder and shares no code with the Delphi FMX
-prototype beyond the public .zFont file format.
+Windows system font to .zFont atlas builder and uses only Free Pascal +
+Lazarus LCL / Windows GDI; it contains no Delphi projects or UI code.
 This program is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
 FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.

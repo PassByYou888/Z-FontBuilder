@@ -1,14 +1,14 @@
 {
   "schema": "z-fontbuilder/release-manifest/v1",
   "project": "Z-FontBuilder",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "date": "2026-12-27",
   "platform": "Windows x64",
   "toolchain": {
     "compiler": "Free Pascal 3.2.2 x86_64-win64",
-    "ide": "Lazarus LCL (lazbuild)",
     "build_script": "pmmake.pms"
   },
+  "scope": "Core font builder library + console CLI + MCP stdio server; desktop UI is provided by the separate Z-FontStudio project.",
   "features": [
     "Beautify (sharp glyph edges): exact 4x4 box downsample from 4x GDI DIB + smoothstep S-curve LUT, default on with AA",
     "CORE curated charset (default): Chinese U+4E00..U+9FFF + Chinese punctuation/full-width + 95 printable ASCII + BMP emoji/symbol blocks; other scripts omitted"
@@ -18,38 +18,16 @@
       "name": "zfontbuilder-cli.exe",
       "role": "console CLI",
       "bytes": 11504128,
-      "sha256": "0bf8c0d3b1193c482d39bc9bb75d12ab1c29cf6d24635fc92e5cfe82848029af"
+      "sha256": "d17eafb29974e8f5dc8868724b486724d6bbe02e8950dc30d09a22aa3054e96a"
     },
     {
       "name": "zfontbuilder-mcp.exe",
       "role": "MCP stdio server",
       "bytes": 11517440,
-      "sha256": "ae6078f8aae05f91d8f362bdcd9078a2512ac17c91e4df52c334cd76763055be"
-    },
-    {
-      "name": "ZFontBuilderLab.exe",
-      "role": "Lazarus LCL workbench",
-      "bytes": 13727744,
-      "sha256": "966625fd17f10f99c415ba3a905a0d31afe0d1b4aeb313ac8525334bda44f5ba"
+      "sha256": "dad6001668437e088fba46e928170eb1bee9ade96b88ba70da5bf18f0001b9"
     }
   ],
   "screenshots": [
-    {
-      "path": "demos/screenshots/lab_demo.png",
-      "caption": "Workbench after --demo: Tahoma 28 pt AA + Beautify + CORE-enabled UI, 95-glyph sample built",
-      "width": 1216,
-      "height": 819,
-      "bytes": 81950,
-      "sha256": "cdeeed4ce41be1fdd29ff5775588bd6e232e4a720085a6eeedea43ea4f862c82"
-    },
-    {
-      "path": "demos/screenshots/lab_selfcheck.png",
-      "caption": "Workbench after clicking the self-check button: Tahoma (AA) (Sharp) glyphs=95 size=24 atlas=300x568",
-      "width": 1216,
-      "height": 819,
-      "bytes": 85225,
-      "sha256": "a4500d4ced2b9d555cec095878189a56171186c5131a5e62d30302e9c817b581"
-    },
     {
       "path": "demos/screenshots/sharp_compare.png",
       "caption": "Sharp beautify A/B render: NEW AA+Beautify (gold) vs legacy AA (pink) vs NoAA (green), native/scaled/2x/rotated",
@@ -75,33 +53,6 @@
       "font_info": "Tahoma (AA) (Sharp)"
     }
   },
-  "measurements": {
-    "tahoma_28_ascii_95": {
-      "aa_beautify": { "bytes": 12422, "atlas": "330x648", "font_info": "Tahoma (AA) (Sharp)" },
-      "aa_legacy": { "bytes": 24476, "atlas": "330x648", "font_info": "Tahoma (AA)" },
-      "no_aa": { "bytes": 5633, "atlas": "329x648", "font_info": "Tahoma" }
-    },
-    "microsoft_yahei_ui_28_core": {
-      "requested_chars": 22614,
-      "glyphs": 21864,
-      "bytes": 6455161,
-      "atlas": "6805x9480",
-      "seconds": 73.9,
-      "font_info": "Microsoft YaHei UI (AA) (Sharp)",
-      "legacy_gbk": { "glyphs": 51334, "bytes": 28182386, "seconds": 308.5 }
-    },
-    "core_membership": {
-      "ascii": "18/18",
-      "chinese": "14/14",
-      "chinese_symbols": "19/19",
-      "fullwidth": "9/9",
-      "bmp_emoji_symbols": "18/18",
-      "omitted_kana": "0/5",
-      "omitted_hangul": "0/5",
-      "omitted_greek": "0/6",
-      "omitted_cyrillic": "0/9"
-    }
-  },
   "sources": {
     "units": [
       "src/Z.FontBuilder.Types.pas",
@@ -113,10 +64,7 @@
     ],
     "programs": [
       "cli/zfontbuilder-cli.lpr",
-      "mcp/zfontbuilder-mcp.lpr",
-      "demos/lazarus/_351_ZFontBuilderLab/ZFontBuilderLab.lpr",
-      "demos/lazarus/_351_ZFontBuilderLab/ZFontBuilderLabForm.pas",
-      "demos/lazarus/_351_ZFontBuilderLab/ZFontBuilderLabForm.lfm"
+      "mcp/zfontbuilder-mcp.lpr"
     ],
     "dep_file_count": 303
   },

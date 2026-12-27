@@ -1,11 +1,11 @@
 # Z-FontBuilder 许可协议统一说明
 
 > 适用项目：`Z-FontBuilder`（GitHub：`PassByYou888/Z-FontBuilder`，Gitee：`passbyyou888/Z-FontBuilder`）
-> 版本：v1.1.0（2026-12-27）；本文件只汇总许可事实，不替代根 `LICENSE` 与第三方许可原文，也不构成法律意见。
+> 版本：v1.1.1（2026-12-27）；本文件只汇总许可事实，不替代根 `LICENSE` 与第三方许可原文，也不构成法律意见。
 
 ## 1. 结论速览
 
-- 项目定位：纯 Free Pascal（FPC）+ Lazarus LCL 的 Windows 系统字体 → Z 光栅引擎 `.zFont` 字形图集构建工具（CLI + MCP 服务 + Lazarus LCL 工作台）
+- 项目定位：纯 Free Pascal（FPC）的 Windows 系统字体 → Z 光栅引擎 `.zFont` 字形图集构建核心（CLI + MCP 服务）
 - 根许可：**GPL-3.0-or-later**
 - SPDX 标识：`GPL-3.0-or-later`
 - 版权归属：Copyright (C) 2026 老张（PassByYou888）；第三方版权归各权利人
@@ -16,7 +16,7 @@
 
 ## 2. 原创部分与许可范围
 
-`src/Z.FontBuilder.*.pas`（6 个业务单元：Types / Charset / GDI / Core / JSON / MCP）、`cli/`、`mcp/`、`demos/lazarus/_351_ZFontBuilderLab/` 窗体与工程、`demos/screenshots/`、`scripts/`、`docs/`、`source-data/` 与根文档由作者编写，按 GPL-3.0-or-later 发布。
+`src/Z.FontBuilder.*.pas`（6 个业务单元：Types / Charset / GDI / Core / JSON / MCP）、`cli/`、`mcp/`、`scripts/`、`docs/`、`source-data/`、`demos/screenshots/` 与根文档由作者编写，按 GPL-3.0-or-later 发布。
 
 `dep/`（303 个文件）构成 Z 系运行时闭包（`Z.DrawEngine`、`Z.MemoryRaster.*`、`Z.Agg.*`、`Z.JLS.*`、`Z.Core.*`、`Z.FastGBK` 等）：作者原创部分同样按 GPL-3.0-or-later，第三方部分不因根 GPL 改变许可。闭包随仓库一起开源，仓库不依赖外部包即可构建。
 
@@ -27,7 +27,7 @@
 - CharLS 参考（BSD-3-Clause）：JPEG-LS 算术缓存逻辑参考。
 - IJG JPEG（IJG License）：`dep/Z.MemoryRaster.JPEG.*.pas`。
 - libwebp 派生（BSD-3-Clause，Google）：`dep/Z.MemoryRaster.WEBP.*`。
-- JsonDataObjects（MIT，Andreas Hausladen）：`dep/Z.Delphi.JsonDataObjects.pas`。
+- JsonDataObjects（MIT，Andreas Hausladen）：`dep/Z.Delphi.JsonDataObjects.pas`（历史文件名；MIT 许可）。
 - mbed TLS Blowfish 移植（Apache-2.0，ARM Limited）：`dep/Z.Cipher.imp_TBlowfish.inc`。
 - FastMD5 / MD5_Transform-x64（LGPL-3.0-or-later 使用）：`dep/Z.MD5*`。
 
@@ -35,15 +35,15 @@
 
 ## 4. 非代码资产与外部依赖
 
-- `demos/screenshots/lab_demo.png`、`demos/screenshots/lab_selfcheck.png`：LCL 工作台真实运行画面的窗口截图（`PrintWindow` 原样抓取），作者制作，GPL-3.0-or-later。
+- `demos/screenshots/sharp_compare.png`、`demos/screenshots/core_showcase.png`：`TFontRaster` 光栅引擎读取 `.zFont` 后渲染的验证图，作者制作，GPL-3.0-or-later。
 - `source-data/`：CodeBuilder 与 Pascal unit rewriter 的工程配置留档（路径已脱敏）与产物清单。
-- 运行期外部依赖：Windows 系统库（`gdi32.dll`、`user32.dll`）与 LCL 动态库；Lazarus/FPC 与 LCL 不随仓库分发（LCL 为 LGPL 附链接例外）。
+- 运行期外部依赖：Windows 系统库（`gdi32.dll`、`user32.dll`）；FPC 运行库随发布包静态链接。桌面工作台不在本仓库，见独立项目 Z-FontStudio。
 - 被构建的系统字体（如 Tahoma、微软雅黑）属于 Windows 或各自权利人，不随仓库分发；生成的 `.zFont` 仅含字形位图，是否可再分发以字体原始许可为准。
 
 ## 5. 专利、标准与名称
 
 - 字体轮廓/栅格技术涉及的字体软件许可与可能专利由字体权利人管理；GPLv3 仅授予著作权，不提供专利许可或 FTO。
-- 「Z-FontBuilder」为项目名称；文中提及的 Windows、Lazarus、Free Pascal、Delphi、FMX 为其各自权利人商标，仅用于兼容性说明，不暗示背书或关联。
+- 「Z-FontBuilder」为项目名称；文中提及的 Windows、Lazarus、Free Pascal 为其各自权利人商标，仅用于兼容性说明，不暗示背书或关联。
 
 ## 6. 分发义务与使用前自评
 
@@ -53,7 +53,7 @@
 
 ## 7. 平台与验证范围
 
-- Windows 10 / 11 x64（Lazarus，FPC 3.2.2）为唯一目标平台，详见 `PLATFORM_COMPATIBILITY.md` 与 `docs/verification.md`。
+- Windows 10 / 11 x64（FPC 3.2.2）为唯一目标平台，详见 `PLATFORM_COMPATIBILITY.md` 与 `docs/verification.md`。
 
 ## 8. 维护规则
 

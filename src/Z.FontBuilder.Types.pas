@@ -12,7 +12,7 @@ uses
 
 const
   FBAppName = 'Z-FontBuilder';
-  FBAppVersion = '1.1.0';
+  FBAppVersion = '1.1.1';
   FBFontExt = '.zFont';
   FBMinSize = 4;
   FBMaxSize = 512;
@@ -31,8 +31,8 @@ type
                  digits, punctuation), GBK Chinese hanzi, Chinese punctuation
                  and full-width symbols, plus BMP emoji symbols.  Other
                  scripts (kana, hangul, Greek, Cyrillic, ...) are omitted.
-    CharsetASCII / CharsetGBK / CharsetFULL : legacy flags preserved for
-                 the original FMX Font Builder command line. }
+    CharsetASCII / CharsetGBK / CharsetFULL : legacy 8-argument command line flags
+                 preserved for batch compatibility. }
   TFontBuildOption = record
     FontName: string;
     FontSize: Integer;

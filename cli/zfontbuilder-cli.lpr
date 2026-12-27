@@ -1,6 +1,6 @@
-﻿{ Z-FontBuilder CLI - build Z raster engine .zFont files from installed system fonts.
+{ Z-FontBuilder CLI - build Z raster engine .zFont files from installed system fonts.
 
-  Legacy 8 argument form (identical to the former FMX_FONTConsoleBuild):
+  Legacy 8-argument form (batch compatibility):
     zfontbuilder-cli <fontName> <fontSize> <savePath> <AA> <BOLD> <ASCII> <GBK> <FULL>
 
   Named flags:

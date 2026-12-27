@@ -1,7 +1,7 @@
 # Z-FontBuilder project definition for PascalMake (pmmake).
 # All paths are relative to this script; no drive letters or machine paths.
 # Build: pmmake --dry-run | pmmake | pmmake --build
-# Tools: ZFontBuilderCli (console), ZFontBuilderMcp (MCP stdio), ZFontBuilderLab (LCL workbench).
+# Tools: ZFontBuilderCli (console) and ZFontBuilderMcp (MCP stdio).
 
 defaults begin
   optimize    = 2;
@@ -39,17 +39,4 @@ project ZFontBuilderMcp begin
              'src\Z.FontBuilder.Core.pas',
              'src\Z.FontBuilder.JSON.pas',
              'src\Z.FontBuilder.MCP.pas';
-end
-
-project ZFontBuilderLab begin
-  kind     = lcl;
-  apptype  = gui;
-  requires = 'LCL', 'LazUtils', 'FCL';
-  source   = 'demos\lazarus\_351_ZFontBuilderLab\ZFontBuilderLab.lpr';
-  intdir   = 'Temp\dcu\ZFontBuilderLab';
-  unit     = 'src\Z.FontBuilder.Types.pas',
-             'src\Z.FontBuilder.Charset.pas',
-             'src\Z.FontBuilder.GDI.pas',
-             'src\Z.FontBuilder.Core.pas',
-             'demos\lazarus\_351_ZFontBuilderLab\ZFontBuilderLabForm.pas';
 end
