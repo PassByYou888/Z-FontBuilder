@@ -1,0 +1,36 @@
+{
+  "schema": "pascal-unit-rewrite/v1",
+  "name": "Z-FontBuilder",
+  "description": "Rename FB.* working units to Z.FontBuilder.* namespace inside the Z-FontBuilder repository",
+  "source_dir": "<repo>",
+  "workspace_output": "<tmp>/rewrite/Z-FontBuilder.OX2",
+  "model_output": "<tmp>/rewrite/Z-FontBuilder_Model.OX2",
+  "units": [
+    {
+      "source": "<repo>/src/FB.Types.pas",
+      "new_name": "Z.FontBuilder.Types.pas"
+    },
+    {
+      "source": "<repo>/src/FB.Charset.pas",
+      "new_name": "Z.FontBuilder.Charset.pas"
+    },
+    {
+      "source": "<repo>/src/FB.GDI.pas",
+      "new_name": "Z.FontBuilder.GDI.pas"
+    },
+    {
+      "source": "<repo>/src/FB.Core.pas",
+      "new_name": "Z.FontBuilder.Core.pas"
+    },
+    {
+      "source": "<repo>/src/FB.JSON.pas",
+      "new_name": "Z.FontBuilder.JSON.pas"
+    },
+    {
+      "source": "<repo>/src/FB.MCP.pas",
+      "new_name": "Z.FontBuilder.MCP.pas"
+    }
+  ],
+  "symbols": [],
+  "custom": []
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "z-fontbuilder/release-manifest/v1",
+  "project": "Z-FontBuilder",
+  "version": "1.0.0",
+  "date": "2026-12-27",
+  "platform": "Windows x64",
+  "toolchain": {
+    "compiler": "Free Pascal 3.2.2 x86_64-win64",
+    "ide": "Lazarus LCL (lazbuild)",
+    "build_script": "pmmake.pms"
+  },
+  "binaries": [
+    {
+      "name": "zfontbuilder-cli.exe",
+      "role": "console CLI",
+      "bytes": 11501568,
+      "sha256": "eea8ffc5978e7a3123d07a1b128882543a7301312a7539d243decf760de067ef"
+    },
+    {
+      "name": "zfontbuilder-mcp.exe",
+      "role": "MCP stdio server",
+      "bytes": 11514368,
+      "sha256": "98eaa22a9e3839c2f36be06d41bc0e39aae039a0cc0d0d2f8567070da35b9bc5"
+    },
+    {
+      "name": "ZFontBuilderLab.exe",
+      "role": "Lazarus LCL workbench",
+      "bytes": 13724672,
+      "sha256": "ab2d41f90e507ebd52d5abe5b3e84ae23f98e7b4515bb315badaff3629cdbb4d"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "demos/screenshots/lab_demo.png",
+      "caption": "Workbench after --demo: Tahoma 28 pt AA 95-glyph sample built",
+      "width": 1216,
+      "height": 819,
+      "bytes": 78935,
+      "sha256": "c8f25ff43f746950414402d27f5f2d5261554fa515415883bc352ab8a1a289ed"
+    },
+    {
+      "path": "demos/screenshots/lab_selfcheck.png",
+      "caption": "Workbench after clicking the self-check button",
+      "width": 1216,
+      "height": 819,
+      "bytes": 82040,
+      "sha256": "74f987edb14bf28c32b905e60ee176da55cae6a28f6cccb29bdc3bf5b13b0477"
+    }
+  ],
+  "selfcheck": {
+    "tahoma_24_aa_95_glyphs": {
+      "bytes": 20872,
+      "glyph_count_reported": 95,
+      "atlas": "300x568"
+    }
+  },
+  "sources": {
+    "units": [
+      "src/Z.FontBuilder.Types.pas",
+      "src/Z.FontBuilder.Charset.pas",
+      "src/Z.FontBuilder.GDI.pas",
+      "src/Z.FontBuilder.Core.pas",
+      "src/Z.FontBuilder.JSON.pas",
+      "src/Z.FontBuilder.MCP.pas"
+    ],
+    "programs": [
+      "cli/zfontbuilder-cli.lpr",
+      "mcp/zfontbuilder-mcp.lpr",
+      "demos/lazarus/_351_ZFontBuilderLab/ZFontBuilderLab.lpr",
+      "demos/lazarus/_351_ZFontBuilderLab/ZFontBuilderLabForm.pas",
+      "demos/lazarus/_351_ZFontBuilderLab/ZFontBuilderLabForm.lfm"
+    ],
+    "dep_file_count": 303
+  },
+  "process_records": {
+    "codebuilder": "source-data/codebuilder/Z-FontBuilder.code_cfg",
+    "pascal_unit_rewriter": "source-data/pascal-unit-rewriter/job.json"
+  }
+}
